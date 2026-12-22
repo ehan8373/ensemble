@@ -1181,7 +1181,7 @@ function phoneState(since, looking) {
   const key = createHash('sha1').update(JSON.stringify([phone.work, s.id, s.updated, s.entries.length, panels, pending.map((p) => p.key), phone.live, extra, relay.state()])).digest('hex').slice(0, 16);
   if (since && since === key) return { key, same: true };
   const from = Math.max(0, s.entries.length - 150);
-  return { key, mode: TEAM_MODES[settings.teamMode] || settings.teamMode, lead: leadId(), session: { id: s.id, title: s.title }, relay: relay.state(),
+  return { key, map: BLOCKS, mode: TEAM_MODES[settings.teamMode] || settings.teamMode, lead: leadId(), session: { id: s.id, title: s.title }, relay: relay.state(),
     work: phone.work, panels, pending, live: phone.live, entries: s.entries.slice(from).map((e, i) => ({ n: from + i, ...e })), ...extra };
 }
 // Switches that skip a card or a limit need { sure: true } from the phone to be turned ON (the page asks first).
@@ -1194,7 +1194,7 @@ async function phoneAct(a = {}) {
   if (/^provider-/.test(a.action) && a.action !== 'provider-order' && !providers.publicView().providers.some((p) => p.id === a.id)) return { ok: false, error: 'Unknown provider.' };
   switch (a.action) {
     case 'task': phone.workAt = 0; return handlers.task(null, { mode: String(a.mode || ''), product: String(a.product || ''), name: String(a.name || ''), text, attachments: a.attachments });
-    case 'send': if (!panelOk(a.panel) || (!text.trim() && !a.attachments?.length)) return { ok: false, error: 'bad panel or empty' }; return handlers.send(null, a.panel, text, a.attachments);
+    case 'send': if (!(panelOk(a.panel) || (BLOCKS && a.panel === 'lead')) || (!text.trim() && !a.attachments?.length)) return { ok: false, error: 'bad panel or empty' }; return handlers.send(null, a.panel, text, a.attachments);
     case 'approval':
       if (!pendingApprovals.has(+a.id)) return { ok: false, error: 'already answered' };
       await handlers['approval-reply'](null, +a.id, !!a.allow, String(a.note || '').slice(0, 2000));
@@ -1212,6 +1212,8 @@ async function phoneAct(a = {}) {
     // --- 12-16: everything else the window does (same handlers, same refusals) ---
     case 'redirect': if (!text.trim()) return { ok: false, error: 'Write what the lead should do instead.' }; await handlers['relay-redirect'](null, text); return { ok: true };
     case 'swap': return handlers['swap-roles']();
+    // Team map: who leads and who is the backup. Adding, changing and deleting blocks or accounts stays on the PC.
+    case 'team-role': return BLOCKS && panelOk(a.panel) && ['lead', 'backup'].includes(a.what) ? TEAM[a.what]({ id: a.panel }) : { ok: false, error: 'Not possible here.' };
     // 🧪 Tune (12-17): the same handlers as the window; the budget and Approve cards are ordinary cards
     case 'tune': return { ok: true, tune: tuneView() };
     case 'tune-start': return tuneStart(String(a.id || '').slice(0, 80));

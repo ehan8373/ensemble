@@ -12,6 +12,7 @@ A personal experiment in running orchestrated workflows, shared as it is.
 - **Work carries on:** when a block reaches its limit, its work goes to the next block with a handover note, or waits for the reset.
 - **File rules:** the AIs work in your Downloads folder. Risky actions show an Allow / Deny card. Files in `Downloads\PRODUCTS` are never overwritten.
 - **Also in it:** saved history, usage meters, a Google Flow window the AIs can operate, a phone page, and older side-by-side layouts.
+- **On the phone:** one chat with the lead, every AI with its job and usage, and buttons to choose the lead and the backup lead. Adding and deleting AIs is done on the PC.
 
 ## Start
 You need Windows 10 or 11, [Node.js](https://nodejs.org) (LTS) and, for the browser parts, Google Chrome.

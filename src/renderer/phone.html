@@ -312,6 +312,11 @@
     for (const p of imgs) h += `<img loading="lazy" src="img?p=${encodeURIComponent(p)}" alt=""><div class="imgname">${esc(p.split('\\').pop())}</div>`;
     return h;
   }
+  // Team map: one chat with whoever leads ('lead'), like the window; the blocks' own chats are a tap away.
+  const home = () => (st?.map ? 'lead' : 'all');
+  const inFilter = (id) => filter === 'all' || filter === id || (filter === 'lead' && id === st.lead);
+  const roleOf = (p) => p.tag || p.role;
+  const openHand = new Set(); // handover notes opened by hand stay open
   const label = (id) => st?.panels.find((p) => p.id === id)?.label || (id === '*' ? 'Ensemble' : id);
   const color = (id) => COLORS[st?.panels?.find((p) => p.id === id)?.tint || id] || 'var(--text)';
   const time = (t) => (t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
@@ -377,7 +382,12 @@
       case 'task': return `<div class="m me"><div class="who">Task from you → ${esc(label(e.panel))}</div>${md(e.text)}${sentChips(e.files)}</div>`;
       case 'user': return `<div class="m me"><div class="who">You → ${esc(label(e.panel))}</div>${md(e.text)}${sentChips(e.files)}</div>`;
       case 'assistant': return `<div class="m">${who}${md(e.text)}</div>`;
-      case 'incoming': { const [h, ...r] = String(e.text).split('\n'); return `<div class="m in"><div class="who" style="color:${color(e.panel)}">to ${esc(label(e.panel))} · ${esc(h.replace(/^\[|\]$/g, '').slice(0, 90))}</div>${md(r.join('\n'))}</div>`; }
+      case 'incoming': {
+        if (/^\[(Handover|Note) from Ensemble/.test(e.text)) return `<details class="m sys hand"${openHand.has(e.n) ? ' open' : ''} data-n="${e.n}"><summary>${/^\[Note/.test(e.text) ? 'Team note' : 'Handover note'} for ${esc(label(e.panel))}</summary>${md(e.text)}</details>`; // written for the AI: folded
+        const [h, ...r] = String(e.text).split('\n');
+        const from = st.map && /^\[Message from your partner — (.+) \((lead|helper)\) panel/.exec(h);
+        if (from) return `<div class="m in"><div class="who">${from[2] === 'lead' ? 'Job from ' + esc(from[1]) : esc(from[1]) + ' reported'}</div>${md(r.join('\n'))}</div>`;
+        return `<div class="m in"><div class="who" style="color:${color(e.panel)}">to ${esc(label(e.panel))} · ${esc(h.replace(/^\[|\]$/g, '').slice(0, 90))}</div>${md(r.join('\n'))}</div>`; }
       case 'relayed': return `<div class="m relay">→ ${esc(label(e.panel))} sent to ${esc(label(e.to))} · turn ${e.turn}/${esc(e.limit)}</div>`;
       case 'tool': return `<details class="tool${e.isError ? ' bad' : ''}" data-n="${e.n}"${openTools.has(e.n) ? ' open' : ''}><summary><span style="color:${color(e.panel)}">${esc(label(e.panel))}</span> · ${esc(String(e.name || '').replace(/^mcp__\w+__/, ''))} ${esc(toolSummary(e))}</summary>${e.input ? `<pre>${esc(JSON.stringify(e.input, null, 1))}</pre>` : ''}${e.result ? `<pre>${esc(e.result)}</pre>` : ''}</details>`;
       case 'result': return `<div class="m res">${esc(label(e.panel))} done · ${(e.tokens || 0).toLocaleString()} tokens · ${((e.ms || 0) / 1000).toFixed(0)} s${e.isError ? ' · ' + esc(e.subtype || 'error') : ''}</div>`;
@@ -388,7 +398,7 @@
       case 'error': return `<div class="m err">${who}${esc(e.text)}</div>`;
       case 'relay-paused': return `<div class="m sys">Relay paused: ${esc(e.reason)}</div>`;
       case 'relay-resumed': return `<div class="m sys">Relay continued</div>`;
-      case 'roles': return `<div class="m sys">Roles: ${Object.entries(e.roles || {}).map(([k, r]) => esc(label(k)) + ' = ' + esc(r)).join(', ')}</div>`;
+      case 'roles': return st.map ? '' : `<div class="m sys">Roles: ${Object.entries(e.roles || {}).map(([k, r]) => esc(label(k)) + ' = ' + esc(r)).join(', ')}</div>`;
       case 'system': return `<div class="m sys">${esc(e.text)}</div>`;
       default: return '';
     }
@@ -418,17 +428,17 @@
     const sig = JSON.stringify([filter, st.panels.map((p) => [p.id, p.label, p.busy, !!p.out]), relayTxt, nearLimit(r) || r.paused]);
     if (sig !== pillSig) {
       pillSig = sig;
-      $('chips').innerHTML = `<button class="chip${filter === 'all' ? ' sel' : ''}" data-f="all">All</button>` + st.panels.map((p) =>
+      $('chips').innerHTML = `<button class="chip${filter === 'all' ? ' sel' : ''}" data-f="all">All</button>` + (st.map ? `<button class="chip${filter === 'lead' ? ' sel' : ''}" data-f="lead">Chat</button>` : '') + st.panels.map((p) =>
         `<button class="chip${filter === p.id ? ' sel' : ''}" data-f="${esc(p.id)}"><span class="d${p.out ? ' out' : p.busy ? ' busy' : ''}"></span><span style="color:${color(p.id)}">${esc(p.label)}</span></button>`).join('')
         + `<button class="chip relay${nearLimit(r) || r.paused ? ' warn' : ''}" id="relayChip" aria-label="Relay">${relayTxt}</button>`;
       $('chips').querySelectorAll('.chip[data-f]').forEach((c) => {
         let t = 0, long = false;
-        c.onpointerdown = () => { long = false; t = setTimeout(() => { long = true; if (c.dataset.f !== 'all') { pId = c.dataset.f; openView('panel'); } }, 550); };
+        c.onpointerdown = () => { long = false; t = setTimeout(() => { long = true; if (!['all', 'lead'].includes(c.dataset.f)) { pId = c.dataset.f; openView('panel'); } }, 550); };
         c.onpointerup = c.onpointerleave = c.onpointercancel = () => clearTimeout(t);
         c.oncontextmenu = (e) => e.preventDefault();
         c.onclick = () => {
           if (long) return;
-          if (c.dataset.f !== 'all' && filter === c.dataset.f) { pId = c.dataset.f; openView('panel'); return; } // a second tap: its sheet
+          if (!['all', 'lead'].includes(c.dataset.f) && filter === c.dataset.f) { pId = c.dataset.f; openView('panel'); return; } // a second tap: its sheet
           filter = c.dataset.f; lastN = -1; render();
         };
       });
@@ -440,9 +450,9 @@
     $('resume').hidden = !r.paused;
     // composer target chip: a new task (to the lead) or a message to any panel
     const cur = $('to').value;
-    $('to').innerHTML = `<option value="task">New task → ${esc(label(st.lead))}</option>` + st.panels.map((p) => `<option value="${esc(p.id)}">→ ${esc(p.label)}${p.role === 'lead' ? ' (lead)' : ''}</option>`).join('');
+    $('to').innerHTML = `<option value="task">New task → ${esc(label(st.lead))}</option>` + st.panels.map((p) => `<option value="${st.map && p.role === 'lead' ? 'lead' : esc(p.id)}">→ ${esc(p.label)}${p.role === 'lead' ? ' (lead)' : ''}</option>`).join('');
     const anyBusy = st.panels.some((p) => p.busy);
-    $('to').value = cur && [...$('to').options].some((o) => o.value === cur) ? cur : (anyBusy || st.entries.length ? st.lead : 'task');
+    $('to').value = cur && [...$('to').options].some((o) => o.value === cur) ? cur : (st.map ? 'lead' : anyBusy || st.entries.length ? st.lead : 'task');
     workUI(); toLine();
     $('red').hidden = !(st.red && st.red.at > redSeen); // until dismissed on this phone
     $('cardsMini').classList.toggle('has', !!n);
@@ -541,12 +551,13 @@
     renderHeader(); renderCards();
     const feed = $('feed');
     const atBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80;
-    const list = st.entries.filter((e) => filter === 'all' || e.panel === filter || (e.kind === 'relayed' && e.to === filter));
+    const list = st.entries.filter((e) => filter === 'all' || (filter === 'lead' ? e.role === 'lead' || e.panel === '*' : e.panel === filter) || (e.kind === 'relayed' && e.to === filter));
     let html = feedHtml(list, true);
-    for (const [pid, txt] of Object.entries(st.live || {})) if (filter === 'all' || filter === pid) html += `<div class="m live"><div class="who" style="color:${color(pid)}">${esc(label(pid))} is writing…</div>${esc(txt.slice(-600))}</div>`;
-    for (const p of st.panels) if (p.busy && (filter === 'all' || filter === p.id)) html += `<div class="m work"><span>● ${esc(p.label)} is working…</span><button class="small no" data-stop="${esc(p.id)}">Stop</button></div>`;
+    for (const [pid, txt] of Object.entries(st.live || {})) if (inFilter(pid)) html += `<div class="m live"><div class="who" style="color:${color(pid)}">${esc(label(pid))} is writing…</div>${esc(txt.slice(-600))}</div>`;
+    for (const p of st.panels) if (p.busy && (filter === 'lead' || inFilter(p.id))) html += `<div class="m work"><span>● ${esc(p.label)} is working…</span><button class="small no" data-stop="${esc(p.id)}">Stop</button></div>`;
     feed.innerHTML = html || '<div class="m sys">Nothing yet. Write or dictate a task below: it goes to the lead.</div>';
     feed.querySelectorAll('[data-stop]').forEach((b) => { b.onclick = () => stopPanel(b.dataset.stop); });
+    feed.querySelectorAll('details.hand').forEach((d) => { d.ontoggle = () => (d.open ? openHand.add(+d.dataset.n) : openHand.delete(+d.dataset.n)); });
     feed.querySelectorAll('details.act').forEach((d) => { d.ontoggle = () => (d.open ? openActs.add(d.dataset.g) : openActs.delete(d.dataset.g)); });
     feed.querySelectorAll('details.tool').forEach((d) => { d.ontoggle = () => (d.open ? openTools.add(+d.dataset.n) : openTools.delete(+d.dataset.n)); });
     const n = st.entries.length ? st.entries[st.entries.length - 1].n : 0;
@@ -571,7 +582,7 @@
       const s = await r.json();
       if (failing > 2) $('banner').classList.remove('show');
       failing = 0; $('conn').classList.add('on');
-      if (!s.same) { st = s; key = s.key; render(); } else key = s.key;
+      if (!s.same) { const was = st?.map; st = s; if (was !== s.map) filter = home(); key = s.key; render(); } else key = s.key;
     } catch {
       failing++; $('conn').classList.remove('on');
       if (failing > 2) { $('banner').classList.remove('okb'); $('sayState').textContent = 'Not connected'; $('banner').textContent = DIRECT ? 'Cannot reach your PC. Is it on, with Ensemble open? Trying again…' : 'Not connected. Is Ensemble open on the PC, with phone access on? Away from home: is Tailscale on, on this phone?'; $('banner').classList.add('show'); }
@@ -660,7 +671,7 @@
     const paths = files.map((f) => f.path);
     const r = to === 'task' ? await startTask(text, paths) : await act({ action: 'send', panel: to, text, attachments: paths });
     $('sendBtn').disabled = false;
-    if (r && r.ok) { msg.value = ''; $('nn').value = ''; att = []; drawAtt(); localStorage.removeItem(DRAFT); fit(); if (to === 'task') $('to').value = st.lead; poll(true); }
+    if (r && r.ok) { msg.value = ''; $('nn').value = ''; att = []; drawAtt(); localStorage.removeItem(DRAFT); fit(); if (to === 'task') $('to').value = st.map ? 'lead' : st.lead; poll(true); }
     else if (!r?.quiet) toast((r && r.error) || 'Not sent');
   };
   // Dictation: the keyboard's own mic always works; where the browser offers speech input, a 🎤 button too.
@@ -687,7 +698,7 @@
   $('redirectBtn').onclick = redirect;
   $('redOk').onclick = () => { redSeen = st?.red?.at || Date.now(); localStorage.setItem('ensemble.phone.red', redSeen); $('red').hidden = true; };
   $('redView').onclick = () => openView('red');
-  $('modeBtn').onclick = () => { const on = document.body.classList.toggle('panels'); $('modeBtn').setAttribute('aria-expanded', on); if (!on && filter !== 'all') { filter = 'all'; lastN = -1; } if (st) render(); layout(); };
+  $('modeBtn').onclick = () => { const on = document.body.classList.toggle('panels'); $('modeBtn').setAttribute('aria-expanded', on); if (!on && filter !== home()) { filter = home(); lastN = -1; } if (st) render(); layout(); };
   $('filesBtn').hidden = !DIRECT; $('filesBtn').onclick = () => openView('files');
   $('menuBtn').onclick = () => openView('menu');
 
@@ -768,12 +779,13 @@
       });
     } },
     team: { title: 'Team and roles', draw(force) {
-      const sig = JSON.stringify([st?.teams, st?.settings?.teamMode, st?.panels?.map((p) => [p.id, p.role, p.busy])]);
+      const sig = JSON.stringify([st?.teams, st?.settings?.teamMode, st?.panels?.map((p) => [p.id, p.role, p.tag, p.job, p.busy])]);
       if (!force && rendered.team === sig) return; rendered.team = sig;
       const cur = st.settings.teamMode, t = st.teams.find((x) => x.id === cur), busy = st.panels.some((p) => p.busy);
-      body().innerHTML = `<div class="box"><h3>Who does what now</h3>${st.panels.map((p) => `<div><b style="color:${color(p.id)}">${esc(p.label)}</b> <span class="muted">${esc(p.role)}</span></div>`).join('')}
-        <div class="row" style="margin-top:10px"><button id="swapBtn"${t?.fixedLead ? ' disabled' : ''}>${st.panels.length > 2 ? 'Next lead' : 'Swap roles'}</button></div>
-        ${t?.fixedLead ? `<p class="muted" style="font-size:13px">In "${esc(t.label)}" Claude Max stays the lead.</p>` : busy ? '<p class="muted" style="font-size:13px">Wait until the panels are idle (or STOP) to change roles or the team.</p>' : ''}</div>
+      body().innerHTML = `<div class="box"><h3>Who does what now</h3>${st.panels.map((p) => `<div><b style="color:${color(p.id)}">${esc(p.label)}</b> <span class="muted">${esc(roleOf(p))}${p.job ? ' · ' + esc(p.job) : ''}</span></div>`).join('')}
+        ${st.map ? '<p class="muted" style="font-size:13px">Tap an AI under Menu, Panels and usage, to make it lead or backup lead. Adding and deleting AIs is done on the PC.</p>' : ''}
+        <div class="row" style="margin-top:10px"${st.map ? ' hidden' : ''}><button id="swapBtn"${t?.fixedLead ? ' disabled' : ''}>${st.panels.length > 2 ? 'Next lead' : 'Swap roles'}</button></div>
+        ${st.map ? '' : t?.fixedLead ? `<p class="muted" style="font-size:13px">In "${esc(t.label)}" Claude Max stays the lead.</p>` : busy ? '<p class="muted" style="font-size:13px">Wait until the panels are idle (or STOP) to change roles or the team.</p>' : ''}</div>
         <div class="box"><h3>Team mode</h3>${[st.teams.filter((x) => !x.more || x.id === cur), st.teams.filter((x) => x.more && x.id !== cur)].map((l, i) => (i && l.length ? '<details><summary class="muted" style="padding:10px 2px">More team modes</summary>' : '') + l.map((x) => `<button class="opt${x.id === cur ? ' sel' : ''}" data-team="${esc(x.id)}"><span>${x.id === cur ? '●' : '○'}</span><span>${esc(x.label)}</span>${x.id !== cur && x.restart ? '<span class="tag">restarts Ensemble</span>' : ''}</button>`).join('') + (i && l.length ? '</details>' : '')).join('')}</div>`;
       $('swapBtn').onclick = async () => { const r = await act({ action: 'swap' }); toast(r.ok ? 'Roles changed' : r.error || 'Not changed', r.ok); poll(true); };
       body().querySelectorAll('[data-team]').forEach((b) => { b.onclick = async () => {
@@ -792,7 +804,7 @@
         ${sw('noLimit', 'No turn limit' + (s.noLimit ? ' <span class="badge">ON</span>' : ''), 'The panels relay without a cap (loops still pause; STOP any time). Asks you first.', s.noLimit, 'risky')}
         ${sw('flowAsk', 'Flow generation cards', 'Ask before every Flow Generate / Create / Extend / Upscale (deletes always ask).', s.flowAsk)}
         ${sw('failover', 'Auto-continue on next account', 'When a Claude account runs out, the same chat goes on with the other one.', s.failover)}
-        ${sw('proPanel', 'Claude Pro panel', s.proLocked ? 'Needed by this team mode.' : 'Adds the second Claude account. Changing it restarts Ensemble on the PC.', s.proPanel)}</div>
+        ${st.map ? '' : sw('proPanel', 'Claude Pro panel', s.proLocked ? 'Needed by this team mode.' : 'Adds the second Claude account. Changing it restarts Ensemble on the PC.', s.proPanel)}</div>
         <p class="muted" style="font-size:13px">Phone access, its secret link and Tailscale are set on the PC (Phone button).</p>`;
       body().querySelectorAll('[data-sw]').forEach((c) => { c.onchange = async () => {
         const name = c.dataset.sw, on = c.checked, a = { action: 'switch', name, on };
@@ -917,14 +929,15 @@
       if (!p) { body().innerHTML = '<p class="muted">This panel is not in the team now.</p>'; return; }
       const sig = JSON.stringify([p, filter]);
       if (!force && rendered.panel === sig) return; rendered.panel = sig;
-      $('stitle').textContent = `${p.label} · ${p.role}`;
-      body().innerHTML = `<div class="box"><h3 style="color:${color(p.id)}">${esc(p.label)} <span class="muted" style="font-weight:400">${esc(p.role)}${p.busy ? ' · working' : ' · idle'}</span></h3>
+      $('stitle').textContent = `${p.label} · ${roleOf(p)}`;
+      body().innerHTML = `<div class="box"><h3 style="color:${color(p.id)}">${esc(p.label)} <span class="muted" style="font-weight:400">${esc(roleOf(p))}${p.busy ? ' · working' : p.queued ? ' · waiting for a free place' : ' · idle'}</span></h3>${p.on ? `<p class="muted">${esc(p.on + (p.job ? ' · ' + p.job : ''))}</p>` : ''}
         ${p.out || p.account ? `<div style="margin:4px 0">${acctBadge(p)}</div>` : ''}
         <table>${(p.usage || []).map((w) => `<tr><td>${esc(w.label)}</td><td style="width:60%"><span class="bar" style="width:100%"><i style="width:${Math.min(100, Math.round(w.pct || 0))}%;background:${w.pct >= 95 ? 'var(--bad)' : w.pct >= 80 ? 'var(--warn)' : 'var(--acc)'}"></i></span></td><td>${w.pct == null ? '–' : Math.round(w.pct) + ' %'}</td></tr>`).join('') || '<tr><td class="muted">No usage numbers yet.</td></tr>'}</table>
         ${p.models.length ? `<div style="margin-top:10px"><select id="pmodel" style="width:100%" aria-label="Model">${p.models.map((m) => `<option value="${esc(m.value)}"${m.value === p.model ? ' selected' : ''}>${esc(m.label)}</option>`).join('')}</select></div>` : p.model ? `<p class="muted">Model: ${esc(p.model)}</p>` : ''}
-        <div class="row" style="margin-top:10px"><button id="pfilter">${filter === p.id ? 'Show all panels' : 'Show only ' + esc(p.label)}</button><button class="no" id="pstop"${p.busy ? '' : ' disabled'}>Stop ${esc(p.label)}</button></div></div>`;
+        <div class="row" style="margin-top:10px"><button id="pfilter">${filter === p.id ? 'Show all panels' : 'Show only ' + esc(p.label)}</button><button class="no" id="pstop"${p.busy ? '' : ' disabled'}>Stop ${esc(p.label)}</button></div>${st.map && p.role !== 'lead' ? `<div class="row" style="margin-top:10px"><button id="plead">Make lead</button>${p.tag === 'backup lead' ? '' : '<button id="pback">Make backup lead</button>'}</div>` : ''}</div>`;
+      for (const [b, what] of [['plead', 'lead'], ['pback', 'backup']]) if ($(b)) $(b).onclick = async () => { const r = await act({ action: 'team-role', what, panel: p.id }); toast(r.ok ? (what === 'lead' ? p.label + ' leads now' : p.label + ' is the backup lead') : r.error || 'Not changed', r.ok); poll(true); };
       $('pstop').onclick = () => stopPanel(p.id);
-      $('pfilter').onclick = () => { filter = filter === p.id ? 'all' : p.id; lastN = -1; closeView(); render(); };
+      $('pfilter').onclick = () => { filter = filter === p.id ? home() : p.id; lastN = -1; closeView(); render(); };
       if ($('pmodel')) $('pmodel').onchange = async (e) => { const r = await act({ action: 'model', panel: p.id, model: e.target.value }); toast(r.ok ? 'Model changed' : r.error || 'Not changed', r.ok); poll(true); };
     } },
     panels: { title: 'Panels and usage', draw(force) {

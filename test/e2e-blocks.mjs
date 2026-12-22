@@ -1,4 +1,6 @@
 // Scripted click-through of the team map with stand-in engines:  npx electron . --e2e <dir> --mode blocks
+import fs from 'node:fs';
+import path from 'node:path';
 export async function runBlocks({ win, js, sleep, results, check, waitFor, click, shot, ctx }) {
   const { backends, accountOf, panelOut, comeBack, team, PANELS, relay, history } = ctx;
   const state = () => js(`window.tandem.team('state')`);
@@ -150,6 +152,41 @@ export async function runBlocks({ win, js, sleep, results, check, waitFor, click
   check('phone: every block with its account and place in the team', ph.panels.length === PANELS.length && ph.panels.find((p) => p.id === 'max').tag === 'lead' && ph.panels.find((p) => p.id === g.id).on === 'Grok (xAI)' && ph.panels.find((p) => p.id === g.id).job === 'Second opinion');
   check('phone: it has no way to change the team', (await ctx.phoneAct({ action: 'team' }))?.ok !== true && PANELS.length === ph.panels.length);
   check('messages between the AIs have a readable heading', await js(`[...document.querySelectorAll('.msg.incoming .from')].some(d=>/^Job from /.test(d.textContent)) && ![...document.querySelectorAll('.msg.incoming .from')].some(d=>/reply with send_to/.test(d.textContent))`));
+
+  // the phone page itself, at phone size
+  {
+    const { BrowserWindow } = await import('electron');
+    await js(`{ const c=document.getElementById('phoneOn'); c.checked=true; c.dispatchEvent(new Event('change')); } 0`);
+    await waitFor(`!!document.querySelector('#phoneLinks .plink')`);
+    const url = await js(`document.querySelector('#phoneLinks .plink').textContent`);
+    const pw = new BrowserWindow({ show: false, width: 375, height: 812, useContentSize: true, webPreferences: { partition: 'e2e-phone-map', offscreen: true } });
+    const errs = []; pw.webContents.on('console-message', (_e, level, m) => { if (level >= 3) errs.push(m); });
+    await pw.loadURL(url);
+    const pjs = (c) => pw.webContents.executeJavaScript(c), pwait = (c) => until(() => pjs(c), 8000);
+    const psnap = async (n) => { await sleep(500); fs.writeFileSync(path.join(process.argv[process.argv.indexOf('--e2e') + 1], n + '.png'), (await pw.webContents.capturePage()).toPNG()); };
+    check('phone page: one chat with the lead, writing to the lead', await pwait(`/buying guide/.test(document.getElementById('feed').textContent) && document.getElementById('to').value==='lead'`));
+    check('phone page: helpers\' own chats stay out of it', !(await pjs(`/hello direct/.test(document.getElementById('feed').textContent)`)));
+    await psnap('phone-1-chat');
+    await until(() => Object.values(backends).every((b) => !b.busy)); for (const p of PANELS) quiet(p.id, 40);
+    await act('backup', { id: 'gemini' });
+    // the lead changes and the page has not noticed yet: the message must still reach whoever leads now
+    await pjs(`document.getElementById('msg').value='From my phone'; 0`);
+    await act('lead', { id: 'gemini' });
+    await pjs(`document.getElementById('sendBtn').click(); 0`);
+    check('phone page: after a takeover the message reaches the new lead', await until(() => got('gemini', /From my phone/)) && !got('max', /From my phone/));
+    check('phone page: the chat stays one chat', await pwait(`/buying guide/.test(document.getElementById('feed').textContent) && /From my phone/.test(document.getElementById('feed').textContent) && document.getElementById('to').value==='lead'`));
+    await until(() => !backends.gemini.busy); await sleep(200);
+    await pjs(`document.querySelector('#chips [data-f="max"]').click(); document.querySelector('#chips [data-f="max"]').click(); 0`);
+    check('phone page: a block shows its account and the lead buttons', await pwait(`!!document.getElementById('plead') && /Claude · /.test(document.getElementById('plead').closest('.box').textContent)`));
+    await psnap('phone-2-block');
+    await pjs(`document.getElementById('plead').click(); 0`);
+    check('phone page: Make lead works', await until(() => lead() === 'max'));
+    await pjs(`document.getElementById('sclose').click(); document.getElementById('menuBtn').click(); document.querySelector('[data-go="panels"]').click(); 0`); await psnap('phone-3-list');
+    await pjs(`document.getElementById('sclose').click(); document.getElementById('menuBtn').click(); document.querySelector('[data-go="team"]').click(); 0`);
+    check('phone page: the team view shows no button that cannot work', await pwait(`document.getElementById('swapBtn') && !document.getElementById('swapBtn').offsetWidth`)); await psnap('phone-4-team');
+    check('phone page: no errors, nothing wider than the screen', !errs.length && await pjs(`document.documentElement.scrollWidth<=375`), errs.join(' | ').slice(0, 300));
+    pw.destroy();
+  }
 
   // STOP and a new session
   await click('#stopAll'); await sleep(200); await say('Go on after stop');
