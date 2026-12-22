@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:">
+  <title>Ensemble</title>
+  <link rel="stylesheet" href="style.css" id="look">
+  <script src="look.js"></script>
+</head>
+<body>
+  <!-- icon sprite (12-22): <svg class="ic"><use href="#i-name"/></svg>; in app.js: ic('name') -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="m20.5 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6l8.1-8.1"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></symbol><symbol id="i-film" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 5v14M16 5v14M4 9.7h4M4 14.3h4M16 9.7h4M16 14.3h4"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM11 12.2 19.5 4M16 7.4l3 3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5V12l3 2"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></symbol><symbol id="i-signin" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M4 12h11M11 8l4 4-4 4"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M5 18.5v-13A2.5 2.5 0 0 1 7.5 3H19v18H7.5A2.5 2.5 0 0 1 5 18.5zM5 18.5A2.5 2.5 0 0 1 7.5 16H19"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20v-9M12 20V4M19 20v-6"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.6 9.5a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.7M12 16.5v.01"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 6h6l2 2.5h9V19h-17z"/></symbol><symbol id="i-reload" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L20 9.3M20 4.5v4.8h-4.8"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6.5 9.5V20h11V9.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17M15.5 9v.01"/></symbol><symbol id="i-text" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM9 12h7M9 16h5"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/></symbol><symbol id="i-zip" viewBox="0 0 24 24"><path d="M4 4h16v5H4zM5.5 9v11h13V9M10 13h4"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M9 5a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 0 0 9 5zM3 19.5c0-3.3 2.5-5 6-5s6 1.7 6 5M16 5.3a3.3 3.3 0 0 1 0 6M18 15c2 .8 3 2.3 3 4.5"/></symbol><symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0zM12 17v4"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></symbol><symbol id="i-pc" viewBox="0 0 24 24"><path d="M4 5h16v11H4zM9 20h6M12 16v4"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><rect x="2" y="9" width="5" height="12" rx="1.5"/><rect x="9.5" y="3" width="5" height="18" rx="1.5"/><rect x="17" y="12" width="5" height="9" rx="1.5"/></symbol></svg>
+  <header class="topbar">
+    <button id="sideToggle" class="btn-ghost sbtoggle" title="Sessions sidebar (show / hide)" aria-label="Sessions sidebar"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <div class="brand"><span class="logo"><svg class="ic" aria-hidden="true"><use href="#i-mark"/></svg></span> Ensemble</div>
+    <form id="taskForm" class="taskform">
+      <select id="workMode" class="preset work chipsel" title="What gets done. 0 · General: anything, no special workflow; in whichever team is on; small jobs the lead does itself, and another account carries on when one runs out of usage. 1 · Production: stills and videos for a product that is already set up. 2 · Research: for one product, or general for the trend library. 3 · New product: makes its folder and its own workflow from the latest base, then its first batch. A new product can only start in mode 3."></select>
+      <select id="workProduct" class="preset work chipsel" title="Which product"></select>
+      <input id="newName" class="preset work chipsel" hidden maxlength="40" placeholder="New product's name" title="Short name: letters and numbers. Ensemble numbers the folder itself.">
+      <textarea id="task" class="task" rows="1" placeholder="Task for the team — the lead plans it (Enter = start)" title="Type the goal once: the lead plans it and hands parts to the helper(s). Enter = start, Shift+Enter = new line."></textarea>
+      <button type="button" class="cbtn attbtn" id="taskAttBtn" title="Attach files (or drop them here, or paste with Ctrl+V; a paste over 32 KB becomes a .txt file, Ctrl+Shift+V pastes it as text)" aria-label="Attach files"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg></button>
+      <button type="submit" class="btn-send round" title="Start the task (Enter)" aria-label="Start"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg></button>
+    </form>
+    <div class="run">
+      <span class="turns" id="turns">Turn 0 / 12</span>
+      <button id="pause" class="btn-ghost" title="Hold relay messages between panels"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg> Pause</button>
+      <button id="stopAll" class="btn-stop" title="Stop every panel now"><svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg> Stop</button>
+    </div>
+  </header>
+  <div id="taskAtt" class="att-chips taskatt" hidden></div>
+  <nav class="toolbar">
+    <div class="tgroup">
+      <select id="teamMode" class="preset" title="Who does the work (saved). All Claude: Max does everything itself, like Claude Code; Gemini is not used. Claude plans, Gemini does: Max plans, writes prompts and checks results; Gemini does the hands-on work (Flow, downloads, file work), which saves Claude usage. Claude + Gemini: the team as before, the lead decides. With Claude Pro: Tandem = Max + Pro only, like the Tandem app; Max plans, Pro does = Pro does the hands-on work; Max plans, Gemini + Pro do = Gemini does Flow and bulk work, Pro does Chrome, skills and second QC. Claude plans, free AIs do: Max plans and checks; the Free AI panel (free models with your own keys, or Ollama on this PC) does research and reading; set it up in Providers. Modes that need other panels restart Ensemble (chats stay in History). All panels must be idle to change it.">
+        <option value="blocks">Team map: your own team</option>
+        <option value="claude">Team: All Claude</option>
+        <option value="split">Team: Claude plans, Gemini does</option>
+        <option value="team">Team: Claude + Gemini</option>
+        <option value="freesplit">Team: Claude plans, free AIs do</option>
+        <option value="tandem">Team: Tandem (Max + Pro)</option>
+        <option value="prosplit">Team: Max plans, Pro does</option>
+        <option value="trio">Team: Max plans, Gemini + Pro do</option>
+      </select>
+      <button id="swap" class="btn-ghost" title="Swap lead and helper (both panels must be idle)"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg> Swap roles</button>
+    </div>
+    <span class="tsep"></span>
+    <div class="tgroup">
+      <button id="flowBtn" class="btn-ghost" title="Google Flow runs in its own Chrome window (Google does not allow sign-in inside apps). Click to open or bring it to the front. Green = connected, the panels can use it."><span class="flowdot" id="flowDot"></span> Flow</button>
+      <button id="providersBtn" class="btn-ghost" hidden title="Free AI providers for the Free AI panel: your own free keys, on/off, model, order, test"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg> Providers</button>
+      <button id="phoneBtn" class="btn-ghost" title="Use Ensemble from your phone: talk to the lead, answer its questions and cards, see the stills (home network only)"><span class="flowdot" id="phoneDot"></span> Phone</button>
+    </div>
+    <span class="tsep"></span>
+    <div class="tgroup">
+      <button id="historyBtn" class="btn-ghost" title="Saved sessions: reopen, search, export, continue, or start a new session"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg> History</button>
+      <details class="settings more" id="moreMenu">
+        <summary class="btn-ghost" title="Less used: files, Flow sign-in, trend library, usage log, Tune, guide">More <svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+        <div class="smenu">
+          <button id="webBtn" class="btn-ghost" title="Show or hide the file viewer and today's attachments"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg> Files</button>
+          <button id="flowSignIn" class="btn-ghost" title="Sign in to Google Flow: opens a plain Chrome window (Ensemble not connected, so Google allows it). Sign in, then CLOSE that window; Ensemble then reopens Flow and stays signed in."><svg class="ic" aria-hidden="true"><use href="#i-signin"/></svg> Flow sign-in</button>
+          <button id="trendLibBtn" class="btn-ghost" title="Trend library: which openers, hooks, formats and sounds are going viral now, and which are old (opens in your browser)"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg> Library</button>
+          <button id="usageLogBtn" class="btn-ghost" title="Usage log: which kind of step (Flow screenshots, file reads, messages, QC…) spends each panel's allowance"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg> Usage log</button>
+          <button id="tuneBtn" class="btn-ghost" title="Tune: try small changes to the team's own prompt texts on a saved task, judged blind; you approve any new version"><svg class="ic" aria-hidden="true"><use href="#i-flask"/></svg> Tune</button>
+          <button id="guideBtn" class="btn-ghost" title="What to try first, and what each button does"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg> Guide</button>
+        </div>
+      </details>
+    </div>
+    <span class="tspace"></span>
+    <details class="settings" id="settingsMenu">
+      <summary class="btn-ghost" title="Switches (all saved)"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg> Settings <span class="son" id="settingsOn"></span></summary>
+      <div class="smenu">
+        <div class="shead">Safety and cards</div>
+        <label class="switch" title="OFF: the lead needs your OK for each new version of a workflow file (.md .json .ps1 .py) in PRODUCTS. ON: no cards; new versions are listed in orange at the bottom.">
+        <input type="checkbox" id="autoApprove"><span class="knob"></span> Auto-approve workflow versions
+      </label>
+        <label class="switch" title="OFF (default): Flow is free for you, so the panels generate in Flow without asking. ON: a card with the prompt before every Generate / Create / Extend / Upscale. Deleting things in Flow always asks. Saved.">
+        <input type="checkbox" id="flowAsk"><span class="knob"></span> Ask before Flow generations
+      </label>
+        <div class="shead">Connected apps, without asking</div>
+        <label class="switch" title="OFF: a card each time. ON: the panels may create and edit in your connected apps without asking: write a Gmail draft, label or archive mail, edit a Claude Doc. Nobody else gets a message. Deleting always asks.">
+        <input type="checkbox" id="appChange"><span class="knob"></span> Change things in the app
+      </label>
+        <label class="switch" title="OFF: a card each time. ON: the panels may send email, reply, forward, post, comment, invite and share without asking. It goes out in your name and cannot be taken back.">
+        <input type="checkbox" id="appSend"><span class="knob"></span> Send or share with people
+      </label>
+        <label class="switch" title="OFF: a card each time. ON: the panels may save copies from your connected apps to this PC without asking: an email attachment, a doc as PDF.">
+        <input type="checkbox" id="appDownload"><span class="knob"></span> Download and export
+      </label>
+        <div class="shead">Accounts and panels</div>
+        <label class="switch" title="ON: when a panel's account runs out of usage, the work goes on by itself — a Claude panel continues the SAME conversation on your other Claude account (Max ↔ Pro); if none is left, or Gemini runs out, another panel takes over its job (and the lead role) with a handover note. Saved.">
+        <input type="checkbox" id="failover"><span class="knob"></span> Auto-continue on next account
+      </label>
+        <label class="switch" title="Adds a third chat panel: a second Claude (your second API key), as a helper. Off by default. Changing it restarts Ensemble (all panels must be idle).">
+        <input type="checkbox" id="proPanel"><span class="knob"></span> Claude Pro panel
+      </label>
+        <div class="shead">Look</div>
+        <label class="themerow" title="Colour theme (only the look; saved)">Colour
+          <select id="themeSel"><option value="dark">Dark</option><option value="light">Light</option><optgroup label="Glass (older)"><option value="violet">Violet</option><option value="ember">Ember</option><option value="ocean">Ocean</option></optgroup></select>
+        </label>
+        <div class="shead">Relay</div>
+        <label class="switch" title="ON: no 12-turn cap — the panels keep relaying until the task is done. Still safe: 3 near-identical messages in a row pause the relay, and STOP / Pause work any time. Watch the usage meters on long runs. Saved.">
+        <input type="checkbox" id="noLimit"><span class="knob"></span> No turn limit
+      </label>
+        <div class="shead">Advanced</div>
+        <label class="switch" title="OFF: the team list shows the team map and the 3 main teams (All Claude; Claude plans, Gemini does; Claude + Gemini). ON: also Free AI, Tandem, Max plans + Pro does, and Max plans + Gemini + Pro do.">
+        <input type="checkbox" id="allTeams"><span class="knob"></span> Show all team modes
+      </label>
+      </div>
+    </details>
+  </nav>
+
+  <div id="relayBar" class="relaybar" hidden>
+    <span class="reason" id="relayReason"></span>
+    <span class="muted" id="relayHeld"></span>
+    <form id="redirectForm" class="redirect">
+      <input id="redirectNote" placeholder="Redirect: tell the lead what to do instead…">
+      <button type="submit" class="btn-ghost">Redirect</button>
+    </form>
+    <button id="resume" class="btn-send">Continue</button>
+  </div>
+
+  <div id="redBar" class="redbar" hidden>
+    <span class="t">Red alert: a PRODUCTS file changed or disappeared</span>
+    <span id="redLines" class="lines"></span>
+    <button id="redDismiss" class="btn-ghost">Dismiss</button>
+  </div>
+
+  <div class="workarea">
+    <!-- Sessions sidebar (12-16, layout idea from T3 Code, MIT: patterns only, no code) -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sbhead"><input id="sbSearch" placeholder="Search sessions…" aria-label="Search sessions"><button id="sbNew" class="btn-ghost" title="Save this session and start an empty one (all panels must be idle)" aria-label="New session"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+      <div id="sbList" class="sblist"></div>
+      <div id="sbMsg" class="sbmsg muted"></div>
+      <div class="sbfoot">
+        <button id="sbSettings" class="btn-ghost" title="Switches"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg> Settings</button>
+        <button id="sbUsage" class="btn-ghost" title="Usage log"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg> Usage</button>
+        <button id="sbExport" class="btn-ghost" title="Export this session as Markdown"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg> Export</button>
+        <button id="sbHistory" class="btn-ghost" title="The full History view (search, read, continue)"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg> History</button>
+      </div>
+    </aside>
+    <main id="panels" class="panels"><!-- panels are built by app.js from the panel registry --></main>
+    <!-- Team map (12-22, map.js) -->
+    <section id="map" hidden aria-label="Team map">
+      <div class="mapbar"><b id="mapCount"></b><span style="flex:1"></span><button id="mapTasks" class="btn-ghost" aria-pressed="false" title="Show the Task box with the work modes (Production, Research, New product)">Work modes</button><label title="How many helpers may work at the same time. The rest wait for a free place.">At once <input id="mapMax" type="number" min="1" max="12"></label><button id="mapAdd" class="btn-ok">Add an AI</button></div>
+      <div id="mapSay" role="status" hidden></div>
+      <div id="mapScroll"><div id="mapCanvas"><svg id="mapWires" aria-hidden="true"></svg><div id="mapBlocks"></div></div></div>
+      <div id="mapDrawer" class="mdrawer" hidden></div>
+    </section>
+    <!-- Right-side area (12-16): a read-only file viewer, today's attachments -->
+    <aside id="side" class="side" hidden>
+      <div class="sresize" title="Drag to resize"></div>
+      <div class="stabs">
+        <button class="stab" data-tab="files"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg> Files</button><button class="stab" data-tab="att"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg> Attachments</button>
+        <span style="flex:1"></span><button id="sideClose" class="btn-ghost" title="Close (More, Files opens it again)" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="spane" data-pane="files">
+        <div class="sbar"><code id="fvPath" class="fvpath">Click a file path in a chat to see the file here (read-only, inside Downloads only).</code><button class="btn-ghost" id="fvReveal" hidden title="Show in Explorer" aria-label="Show in Explorer"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></button></div>
+        <div id="fvBody" class="fvbody"></div>
+      </div>
+      <div class="spane" data-pane="att">
+        <div class="sbar"><b>Today's attachments</b><span style="flex:1"></span><button class="btn-ghost" id="attRefresh" title="Read again" aria-label="Read again"><svg class="ic" aria-hidden="true"><use href="#i-reload"/></svg></button></div>
+        <div id="attList" class="attlist"></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="bottombar">
+    <div id="versionsRow" class="frow" hidden><span class="lbl">New workflow versions:</span> <span id="versions"></span></div>
+    <div id="locksRow" class="frow" hidden><span class="lbl">Being written:</span> <span id="locks"></span></div>
+    <span class="muted" id="footHint">Every chat is saved in History. New here? Open More, then Guide.</span>
+  </footer>
+
+  <!-- session 4: what-to-try guide -->
+  <!-- Free AI providers (mode "Claude plans, free AIs do", 12-14) -->
+  <div id="provView" class="guide" hidden>
+    <div class="gbox">
+      <div class="hhead"><b>Free AI providers</b><button id="provClose" class="btn-ghost" title="Close (Esc)" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="gbody">
+        <p class="muted">Switched-on providers are tried top to bottom. When one hits its limit, the next one carries on with the same conversation.</p>
+        <div class="pwarn">Use only your own keys from the providers' official free tiers; keys posted online belong to other people. Keys are saved in <code>.ensemble\providers.json</code> in your user folder: never in Downloads, never shown again here. <b>Product files</b> (PRODUCTS) only ever go to <b>Ollama</b> and <b>Google AI Studio</b>.</div>
+        <div id="provList"></div>
+      </div>
+    </div>
+  </div>
+  <!-- 📱 Ensemble on your phone (12-15) -->
+  <div id="phoneView" class="guide" hidden>
+    <div class="gbox">
+      <div class="hhead"><b>Ensemble on your phone</b><span style="flex:1"></span><button id="phoneClose" class="btn-ghost" title="Close (Esc)" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="gbody">
+        <p>Talk to the lead from your phone: dictate tasks and messages, answer its questions and OK cards, watch the stills come in. Same app, same chat — nothing extra is spent.</p>
+        <label class="switch"><input type="checkbox" id="directOn"><span class="knob"></span> Use Ensemble on my phone, from anywhere</label>
+        <div id="directBox"></div>
+        <label class="switch"><input type="checkbox" id="directAwake"><span class="knob"></span> Keep this PC awake while phone access is on</label>
+        <details id="phoneOld"><summary>Older ways to connect (secret link, Tailscale app)</summary>
+        <label class="switch"><input type="checkbox" id="phoneOn"><span class="knob"></span> Secret link on</label>
+        <div id="phoneErr" class="pwarn" hidden></div>
+        <div id="phoneLinks"></div>
+        <h4 style="margin:14px 0 4px">From anywhere (Tailscale)</h4>
+        <label class="switch" title="Accept the phone through Tailscale Serve: private HTTPS inside your own Tailscale network. Requests must carry your Tailscale identity; the secret link is still needed."><input type="checkbox" id="phoneServe"><span class="knob"></span> Through Tailscale Serve (HTTPS)</label>
+        <label class="switch" title="Listen on this PC only: the phone comes in through Tailscale Serve alone, so the Wi-Fi port 8787 can be closed."><input type="checkbox" id="phoneServeOnly"><span class="knob"></span> Only through Tailscale (Wi-Fi link off)</label>
+        <div id="phoneServeInfo" class="muted" style="font-size:12.5px;margin:6px 0"></div>
+        <div class="pwarn">The link is your key: anyone on your home network who has it can talk to the lead. Only open it on your own phone. <b>New link</b> makes the old one stop working. Away from home it works only through Tailscale on both the PC and the phone (Tailscale Serve, private to your own devices) — never through a public address. The first time, Windows may ask whether Ensemble may accept connections on private networks: choose <b>Private networks</b> only.</div>
+        <p><button id="phoneNew" class="btn-ghost">New link</button></p>
+        </details>
+      </div>
+    </div>
+  </div>
+  <!-- 🧪 Tune (12-17): harness-lite rounds on a saved task -->
+  <div id="tuneView" class="guide" hidden>
+    <div class="gbox">
+      <div class="hhead"><b>Tune</b><span style="flex:1"></span><button id="tuneStop" class="btn-stop" hidden title="End the round now"><svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg> Stop round</button><button id="tuneClose" class="btn-ghost" title="Close (Esc)" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="gbody">
+        <p class="muted">A round tries two one-change variants of the team's prompt texts (the "harness") on a saved task: the editor proposes them, the task runs 3 times (current + 2 variants, each in a fresh session), Max scores the results blind, and the cheaper one wins a tie. Nothing starts before your OK on the budget card, and a new version is used only after you approve it.</p>
+        <div id="tuneWarn" class="pwarn" hidden></div>
+        <h4>Tasks <span class="muted" style="font-weight:400">(files in ensemble\tune\tasks)</span></h4>
+        <div id="tuneTasks"></div>
+        <div id="tuneProgress" class="tprog" hidden></div>
+        <div id="tuneResult"></div>
+        <h4>Versions</h4>
+        <div id="tuneVersions"></div>
+      </div>
+    </div>
+  </div>
+  <!-- usage log (12-15): which kind of step spends each panel's allowance -->
+  <div id="ulogView" class="guide" hidden>
+    <div class="gbox">
+      <div class="hhead"><b>Usage log</b><span style="flex:1"></span>
+        <select id="ulogRange" title="Which steps to count"><option value="session">This session</option><option value="today">Today</option><option value="week">Last 7 days</option></select>
+        <button id="ulogFolder" class="btn-ghost" title="Open the folder with the raw log files (one line per step)">Folder</button>
+        <button id="ulogClose" class="btn-ghost" title="Close (Esc)" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="gbody">
+        <p class="muted">Each Claude <b>step</b> is one round of the model reading the whole conversation and answering. It is charged to what came in just before it (a Flow screenshot, a file read, a message…). <b>Cost</b> is an estimate of how much of the plan it uses: new input ×1, cached input ×0.1, saved-to-cache ×1.25, written output ×5. Gemini and Free AI report only one total per answer.</p>
+        <div id="ulogBody"></div>
+      </div>
+    </div>
+  </div>
+  <div id="guideView" class="guide" hidden>
+    <div class="gbox">
+      <div class="hhead"><b>What to try</b><span style="flex:1"></span><button id="guideClose" class="btn-ghost" title="Close (Esc)" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="gbody">
+        <h3>1 · Check the panels are ready</h3>
+        <ol>
+          <li>Every panel's dot is <b>green</b> (grey = not connected: click <b>Add key</b> or <b>Sign in</b> in that panel).</li>
+          <li>The small bars next to the account show how much of each plan is used: <b>5 h</b> and <b>week</b>. Orange = 80 % used, red = 95 %. Hover for the reset time.</li>
+          <li><b>Flow</b> dot green = the Flow Chrome window is connected. Not signed in to Flow? <b>Flow sign-in</b>, sign in, then close that Chrome window.</li>
+        </ol>
+        <h3>2 · A first team task (no credits)</h3>
+        <ol>
+          <li>Anything at all: pick <b>0 · General</b>, write it, press <b>Start</b>. Small jobs the lead does itself; bigger ones it shares with the team.</li>
+          <li>Pick <b>2 · Research</b>, then a product or <b>General</b>, write what to find (e.g. <i>top desk lamp reels this month</i>), press <b>Start</b>.</li>
+          <li>Watch the lead write a plan and hand jobs to the helper(s); each relayed message shows "→ sent to …" and counts one turn (cap 12, then <b>Continue</b> or STOP).</li>
+          <li>The summary lands in <code>Downloads\Research\&lt;product&gt;\</code>, or in <code>Research\_trend_library\</code> for general research.</li>
+        </ol>
+        <h3>3 · Make something</h3>
+        <ol>
+          <li>Open Flow first so it is connected.</li>
+          <li><b>1 · Production</b>: pick the product, write what to make, Start. Only products that finished their first batch are listed.</li>
+          <li><b>3 · New product</b>: type its name, then what it is plus your links, Start. Ensemble makes its folder and its own workflow from the latest base, and the team makes the first batch with you. When you say it is ready, it moves to mode 1.</li>
+          <li>The panels generate without asking (Flow is free for you). Want a card with the prompt before each Generate / Upscale / Extend? Switch on <b>Ask before Flow generations</b>. Deleting things in Flow always asks.</li>
+        </ol>
+        <h3>4 · Steering</h3>
+        <ul>
+          <li><b>Pause</b> holds messages between panels; the bar that appears has <b>Redirect</b> (tell the lead something new) and <b>Continue</b>.</li>
+          <li><b>Stop</b> at the top right stops every panel at once. Each panel also has its own <b>Stop</b>.</li>
+          <li><b>Swap roles / Next lead</b> moves the lead role (all panels idle).</li>
+          <li>Type in a panel's own box to talk to just that panel.</li>
+          <li><b>Claude Pro panel</b> adds a third panel (restarts Ensemble).</li>
+        </ul>
+        <h3>5 · Safety you can rely on</h3>
+        <ul>
+          <li>Files in <code>PRODUCTS\</code> are never overwritten; changes become new version files (cards unless <b>Auto-approve workflow versions</b> is on). A shell command that changes one anyway → red alert + relay paused.</li>
+          <li>Nothing outside Downloads can be read; login folders are always refused.</li>
+          <li>Your own presets: create <code>C:\Users\&lt;you&gt;\.ensemble\presets.json</code> with <code>[{"name": "…", "text": "…"}]</code>; they appear under the modes after a restart.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- session 4: saved history -->
+  <div id="historyView" class="history" hidden>
+    <aside class="hlist">
+      <div class="hhead">
+        <b>History</b>
+        <button id="histNew" class="btn-ghost" title="Save this session and start an empty one (both panels must be idle)"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> New session</button>
+        <button id="histClose" class="btn-ghost" title="Back to the panels (Esc)" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <input id="histSearch" class="hsearch" placeholder="Search all saved sessions…">
+      <div id="histItems" class="hitems"></div>
+      <div class="hfoot"><button id="histFolder" class="linkbtn" title="Opens the folder with the saved JSON files">Open history folder</button></div>
+    </aside>
+    <section class="hview">
+      <div class="hviewhead">
+        <div class="htitle" id="histTitle">Pick a session on the left</div>
+        <div class="hmeta muted" id="histMeta"></div>
+        <div class="hactions">
+          <button id="histExport" class="btn-ghost" disabled><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg> Export Markdown</button>
+          <button id="histContinue" class="btn-send" disabled>Continue this session</button>
+          <span id="histMsg" class="muted"></span>
+        </div>
+      </div>
+      <div id="histLog" class="hlog"><div class="msg system">Read-only view. Nothing here can be changed or sent.</div></div>
+    </section>
+  </div>
+
+  <template id="panelTpl">
+    <section class="panel">
+      <div class="panel-head">
+        <div class="who">
+          <span class="dot"></span>
+          <span class="name"></span>
+          <span class="role-badge"></span>
+          <span class="acct-badge" hidden></span>
+        </div>
+        <div class="head-right">
+          <span class="acct muted"></span>
+          <span class="usage" title="Plan usage: not read yet"></span>
+          <button class="btn-ghost login">Sign in</button>
+        </div>
+        <button type="button" class="btn-ghost pmin" title="Minimise this panel (it keeps working; click the strip to open it again)" aria-label="Minimise"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button>
+      </div>
+      <div class="log"></div>
+      <div class="att-chips" hidden></div>
+      <form class="composer">
+        <div class="cbox">
+          <textarea rows="2" placeholder="Message…  (Enter = send, Shift+Enter = new line)"></textarea>
+          <div class="crow">
+            <button type="button" class="cbtn attbtn" title="Attach files (or drop them on the panel, or paste with Ctrl+V; a paste over 32 KB becomes a .txt file, Ctrl+Shift+V pastes it as text)" aria-label="Attach files"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg></button>
+            <select class="model chipsel" title="Model"></select>
+            <span class="cgrow"></span>
+            <button type="button" class="cbtn round interrupt" title="Stop this panel's current turn" aria-label="Stop"><svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg></button>
+            <button type="submit" class="btn-send round" title="Send (Enter)" aria-label="Send"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg></button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </template>
+
+  <script src="app.js"></script>
+  <script src="map.js"></script>
+</body>
+</html>

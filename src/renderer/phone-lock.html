@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151615">
+<meta name="robots" content="noindex">
+<title>Ensemble</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 28px; background: #151615; color: #ebece8; font: 18px/1.5 system-ui, sans-serif; }
+  main { width: 100%; max-width: 380px; }
+  img { width: 56px; height: 56px; border-radius: 12px; display: block; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 20px 0 8px; }
+  p { color: #a9ada5; margin: 0 0 24px; }
+  button { width: 100%; min-height: 58px; border: 0; border-radius: 10px; background: #ebece8; color: #171817; font: 600 18px system-ui, sans-serif; }
+  button:disabled { opacity: .55; }
+  button:focus-visible { outline: 3px solid #8cb3ea; outline-offset: 3px; }
+  #err { color: #ec7468; margin: 18px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <img src="icon.svg" alt="">
+  <h1 id="h">Ensemble</h1>
+  <p id="p">One moment…</p>
+  <button id="go" hidden></button>
+  <p id="err" role="alert" hidden></p>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id), KEY = 'ensemble.door';
+  const enc = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const dec = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+  const code = (/^#pair=([\w-]{20,40})$/.exec(location.hash) || [])[1] || '';
+  if (location.hash) history.replaceState(null, '', location.pathname); // the code does not stay in the address or history
+  const post = async (p, b) => { const r = await fetch('door/' + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) }); return r.json(); };
+  const fail = (t) => { $('err').textContent = t; $('err').hidden = !t; };
+  const show = (h, p, b) => { $('h').textContent = h; $('p').textContent = p; $('go').hidden = !b; $('go').textContent = b || ''; };
+  const enter = () => location.replace('./');
+
+  async function pairNow() {
+    const c = await post('challenge');
+    const k = await navigator.credentials.create({ publicKey: { challenge: dec(c.challenge), rp: { id: c.rp, name: 'Ensemble' }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'Ensemble', displayName: 'Ensemble on this phone' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, attestation: 'none', timeout: 90000 } });
+    const r = await post('pair', { code, id: enc(k.rawId), client: enc(k.response.clientDataJSON), auth: enc(k.response.getAuthenticatorData()), key: enc(k.response.getPublicKey()) });
+    if (!r.ok) throw new Error(r.error);
+    localStorage.setItem(KEY, enc(k.rawId)); enter();
+  }
+  async function unlock() {
+    const id = localStorage.getItem(KEY), c = await post('challenge');
+    const k = await navigator.credentials.get({ publicKey: { challenge: dec(c.challenge), rpId: c.rp, allowCredentials: [{ type: 'public-key', id: dec(id), transports: ['internal'] }], userVerification: 'required', timeout: 90000 } });
+    const r = await post('login', { id, client: enc(k.response.clientDataJSON), auth: enc(k.response.authenticatorData), sig: enc(k.response.signature) });
+    if (!r.ok) throw new Error(r.error);
+    enter();
+  }
+  const run = (fn) => async () => {
+    fail(''); $('go').disabled = true;
+    try { await fn(); } catch (e) { fail(e.name === 'NotAllowedError' ? 'Cancelled, or it took too long. Tap the button to try again.' : e.name === 'TypeError' ? 'Cannot reach your PC. Is it on, with Ensemble open?' : e.message || 'That did not work. Try again.'); }
+    $('go').disabled = false;
+  };
+  (async () => {
+    try { if ((await (await fetch('door/me', { cache: 'no-store' })).json()).in) return enter(); } catch {}
+    if (!window.PublicKeyCredential) return show('This browser cannot unlock Ensemble', 'Open the link in Chrome, on a phone with a screen lock.');
+    if (code) { show('Connect this phone', 'Your fingerprint, face or phone PIN will open Ensemble here. It stays on your phone and is never sent.', 'Connect this phone'); $('go').onclick = run(pairNow); return; }
+    if (localStorage.getItem(KEY)) { show('Ensemble is locked', 'Unlock it the way you unlock your phone.', 'Unlock'); $('go').onclick = run(unlock); $('go').click(); return; }
+    show('This phone is not connected', 'On your PC, open Ensemble, choose Phone, then scan the code shown there with this phone\'s camera.');
+  })();
+})();
+</script>
+</body>
+</html>

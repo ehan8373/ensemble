@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trend library</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1f23;--dim:#676c75;--line:#dfe1e4;--hot:#c2410c;--warm:#a16207;--old:#64748b;--on:#1d1f23;--onink:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#15171a;--card:#1e2125;--ink:#eceef0;--dim:#9ba1aa;--line:#33373d;--hot:#fb923c;--warm:#facc15;--old:#94a3b8;--on:#eceef0;--onink:#15171a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:24px 16px 60px}h1{font-size:24px;margin:0 0 4px}p{margin:4px 0;color:var(--dim)}
+.note{border-left:3px solid var(--warm);padding:6px 12px;margin:14px 0;color:var(--ink);background:var(--card)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.idea{display:grid;grid-template-columns:70px 1fr auto;gap:4px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0}
+.idea b{font-size:16px}.idea .sub{color:var(--dim);font-size:13.5px}.tag{font-weight:700;font-size:13px}.hot{color:var(--hot)}.warm{color:var(--warm)}.old{color:var(--old)}
+.ex{display:flex;gap:6px}.th{display:block;width:60px;height:107px;border-radius:4px;background:var(--line) no-repeat;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.reel{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13.5px;min-width:0}
+.reel div{min-width:0;overflow-wrap:anywhere}.reel strong{font-size:16px}a{color:inherit}.empty{padding:30px 0}
+@media(max-width:640px){.idea{grid-template-columns:56px 1fr}.ex{grid-column:1/-1}}
+</style></head><body><main>
+<h1>Trend library</h1><p id="sum"></p><div id="stale"></div>
+<div class="bar" id="tabs" role="group" aria-label="What to show"></div>
+<div class="bar"><select id="prod" aria-label="Product"></select><span id="ages" class="bar" style="margin:0" role="group" aria-label="Age"></span></div>
+<p id="how"></p><div id="out"></div>
+</main><script>
+const D=/*DATA*/null,R=D.rules,$=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?Math.round(n/1e3)+'K':String(n);
+const TABS={opener:'Openers',hook_type:'Hooks',format:'Formats',audio:'Sounds',reels:'Viral reels'},AGES={hot:'Hot',warm:'Warm',old:'Old'};
+const S={tab:'opener',ages:new Set(['hot','warm','old']),prod:''};
+const by=Object.fromEntries(D.reels.map(r=>[r.sc,r])),days=n=>n===0?'today':n===1?'1 day ago':n+' days ago';
+const label=a=>a<=R.hot?'hot':a<=R.warm?'warm':'old';
+function thumb(r){const a=el('a','th');a.href='https://www.instagram.com/reel/'+encodeURIComponent(r.sc)+'/';a.target='_blank';a.rel='noreferrer';
+  a.title=`${r.acct||''} · ${fmt(r.views)} views`;a.setAttribute('aria-label','Open reel by '+(r.acct||'unknown')+', '+fmt(r.views)+' views');
+  if(r.sheet){const t=r.tile||0;a.style.backgroundImage=`url("sheets/${encodeURIComponent(r.sheet)}")`;a.style.backgroundSize='600px auto';a.style.backgroundPosition=`-${t%10*60}px -${Math.floor(t/10)*117.5+11}px`}return a}
+function ideas(rows,part){const g={},lost=rows.filter(r=>!r.viral&&!r.too_new),rate=lost.length>0&&lost.filter(r=>r[part]).length>=.8*lost.length;for(const r of rows)if(r[part]&&!r.too_new)(g[r[part]]??=[]).push(r);
+  return Object.entries(g).map(([name,rs])=>{const v=rs.filter(r=>r.viral),per={};for(const r of v)per[r.acct]=(per[r.acct]||0)+r.fresh;
+    const newest=v.length?Math.min(...v.map(r=>r.age||0)):null;
+    return{name,rate,tried:rs.length,v,accounts:Object.keys(per).length,newest,label:newest===null?null:label(newest),score:Object.values(per).reduce((s,x)=>s+Math.sqrt(x),0),
+      best:Math.max(...rs.map(r=>r.views)),rights:part==='audio'?rs[0].audio_rights:null}}).filter(i=>i.v.length).sort((a,b)=>b.score-a.score||b.best-a.best)}
+function draw(){
+  for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.k===S.tab);for(const b of $('ages').children)b.setAttribute('aria-pressed',S.ages.has(b.dataset.k));
+  const rows=D.reels.filter(r=>!S.prod||r.product===S.prod),out=$('out');out.replaceChildren();
+  $('how').textContent=S.tab==='reels'?'Freshest and biggest first.':'Best first. An idea scores higher when its viral reels are recent and come from different accounts.';
+  if(S.tab==='reels'){const g=el('div','grid');for(const r of rows.filter(r=>r.viral&&S.ages.has(r.label)).sort((a,b)=>b.fresh*b.views-a.fresh*a.views).slice(0,60)){
+      const c=el('div','reel'),i=el('div');c.append(thumb(r),i);i.append(el('strong','',fmt(r.views)+' views'),el('div','tag '+r.label,AGES[r.label]+' · '+days(r.age||0)),el('div','',(r.x?r.x+'x normal for ':'')+(r.acct||'')));
+      for(const[k,n]of[['opener','Opener'],['hook_text','Text'],['format','Format'],['audio','Sound'],['cta','Asks'],['used_in','Used in']])if(r[k])i.append(el('div','',n+': '+r[k]));g.append(c)}
+    g.children.length?out.append(g):none();return}
+  const list=ideas(rows,S.tab).filter(i=>S.ages.has(i.label));
+  for(const i of list){const c=el('div','idea'),m=el('div'),x=el('div','ex');m.append(el('b','',i.name),el('div','sub',(i.rate?`${i.v.length} of ${i.tried} went viral (${Math.round(100*i.v.length/i.tried)}%)`:`${i.v.length} viral reel${i.v.length>1?'s':''} (win rate not known yet)`)+` · ${i.accounts} account${i.accounts>1?'s':''} · newest win ${days(i.newest)} · best ${fmt(i.best)}`+(i.rights?' · for selling: '+i.rights:'')));
+    i.v.sort((a,b)=>b.fresh*b.views-a.fresh*a.views).slice(0,4).forEach(r=>x.append(thumb(r)));c.append(el('div','tag '+i.label,AGES[i.label]),m,x);out.append(c)}
+  if(!list.length)none();
+  function none(){out.append(el('p','empty',rows.some(r=>r[S.tab])||S.tab==='reels'?'Nothing viral matches these filters.':'Not filled in yet for these reels.'))}}
+for(const[k,n]of Object.entries(TABS)){const b=el('button','',n);b.dataset.k=k;b.onclick=()=>{S.tab=k;draw()};$('tabs').append(b)}
+for(const[k,n]of Object.entries(AGES)){const b=el('button','',n);b.dataset.k=k;b.onclick=()=>{S.ages.has(k)?S.ages.delete(k):S.ages.add(k);draw()};$('ages').append(b)}
+$('prod').append(new Option('All products',''),...[...new Set(D.reels.map(r=>r.product).filter(Boolean))].sort().map(p=>new Option(p,p)));$('prod').onchange=e=>{S.prod=e.target.value;draw()};
+$('sum').textContent=`${D.reels.length} reels, ${D.reels.filter(r=>r.viral).length} viral. Viral = over ${fmt(R.views)} views, or over ${fmt(R.floor)} and ${R.x}x normal for that account. Hot = posted in the last ${R.hot} days, Warm = up to ${R.warm}, Old = more.`;
+const gap=D.last?Math.round((new Date(D.today)-new Date(D.last))/864e5):null;
+if(gap>3)$('stale').append(el('div','note',`The newest view counts are ${gap} days old. Anything that went viral since then is not here yet.`));
+draw();
+</script></body></html>

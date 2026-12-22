@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#1b1d1b">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ensemble">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Ensemble</title>
+<style>
+  /* 12-22: same looks as the window. Dark (default) and Light: flat, colour only for who is speaking and for states.
+     Violet, Ember and Ocean are the older glass looks. Rules: see the top of style.css. */
+  :root { color-scheme: dark; --base:#151615; --solid:#1b1d1b; --glass:#1b1d1b; --glass2:#242624; --fill:#242624; --fill2:#2d302d; --well:#111211; --line:#2b2e2b; --line2:#3e423e;
+    --text:#ebece8; --muted:#a9ada5; --faint:#8b8f87; --max:#e39a7b; --pro:#bda9e6; --gemini:#8cb3ea; --free:#cdb871; --good:#6fbf8b; --warn:#e2ac4b; --bad:#ec7468;
+    --acc:#b5bab0; --b1:transparent; --b2:transparent; --b3:transparent; --blur:none; --badt:var(--bad); --goodt:var(--good); --warnt:var(--warn); --cardbg:#242624; --cardq:#242624; --sheet:var(--base); --go:#ebece8; --got:#171817; --gol:#ebece8; }
+  html[data-theme="light"] { color-scheme: light; --base:#eff0ed; --solid:#fbfbfa; --glass:#fbfbfa; --glass2:#eaebe7; --fill:#e6e7e3; --fill2:#d8dad4; --well:#fbfbfa; --line:#d9dbd5; --line2:#bcc0b8;
+    --text:#1c1e1b; --muted:#535750; --faint:#646860; --max:#a94a25; --pro:#6847ab; --gemini:#2359a8; --free:#735c0c; --good:#23743f; --warn:#865800; --bad:#b5342a; --acc:#6b7066;
+    --cardbg:#fbfbfa; --cardq:#fbfbfa; --go:#1f211e; --got:#fbfbfa; --gol:#1f211e; }
+  html[data-theme="violet"], html[data-theme="ember"], html[data-theme="ocean"] { --text:#edeef0; --muted:#a3a6b0; --faint:#878a94; --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.17);
+    --glass:rgba(28,30,40,.56); --glass2:rgba(40,42,56,.62); --solid:#1d1e27; --solid2:#262836;
+    --max:#b69cff; --pro:#3dd6c4; --gemini:#74a7ff; --free:#f3a65f; --good:#46c98b; --warn:#f5b546; --bad:#f2555a;
+    --acc:var(--max); --b1:rgba(155,105,255,.5); --b2:rgba(45,212,191,.38); --b3:rgba(90,135,255,.36); --base:#0b0b12; --fill:rgba(255,255,255,.07); --fill2:rgba(255,255,255,.14); --well:rgba(0,0,0,.28); --blur:blur(18px) saturate(150%); --badt:#ffc2c6; --goodt:#c9f5de; --warnt:#ffd27a; --cardbg:rgba(60,45,20,.72); --cardq:rgba(20,34,52,.78); --sheet:color-mix(in srgb, var(--base) 82%, transparent); --go:color-mix(in srgb, var(--acc) 26%, transparent); --got:var(--text); --gol:var(--acc); }
+  html[data-theme="ember"] { --max:#ff8f7a; --pro:#ffc56b; --gemini:#7fc4ff; --free:#c6e27a; --good:#5fd39a; --warn:#ffb547;
+    --glass:rgba(34,24,28,.58); --glass2:rgba(48,33,38,.64); --solid:#241a1e; --solid2:#33242a; --b1:rgba(255,110,80,.46); --b2:rgba(255,70,140,.34); --b3:rgba(255,180,70,.30); --base:#120a0c; }
+  html[data-theme="ocean"] { --max:#8fb6ff; --pro:#4fe0c0; --gemini:#6fd3ff; --free:#ffc078;
+    --glass:rgba(18,28,40,.58); --glass2:rgba(26,40,56,.64); --solid:#15202d; --solid2:#1d2c3e; --b1:rgba(60,120,255,.46); --b2:rgba(0,220,200,.34); --b3:rgba(40,200,255,.30); --base:#070d16; }
+  .ic { width: 20px; height: 20px; flex: 0 0 auto; display: inline-block; vertical-align: -4px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--base); }
+  html, body { margin: 0; color: var(--text); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+    background: radial-gradient(90vw 50vh at 0% -5%, var(--b1), transparent 70%), radial-gradient(80vw 45vh at 105% 10%, var(--b2), transparent 70%),
+      radial-gradient(90vw 55vh at 90% 105%, var(--b3), transparent 70%), var(--base); }
+  .glass { background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+  button, select, input, textarea { font: inherit; color: var(--text); }
+  button { min-height: 44px; border: 1px solid var(--line2); background: var(--fill); border-radius: 12px; padding: 8px 14px; cursor: pointer; }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .45; }
+  .small { min-height: 36px; padding: 4px 10px; font-size: 14px; border-radius: 10px; }
+  select, textarea, input:not([type=checkbox]) { min-height: 44px; background: var(--well); border: 1px solid var(--line2); border-radius: 12px; padding: 9px 11px; }
+  select option, select optgroup { background: var(--solid); color: var(--text); }
+  select option:disabled { color: var(--faint); }
+  [hidden] { display: none !important; }
+  .muted { color: var(--muted); } .warnc { color: var(--warn); } .badc { color: var(--bad); } .goodc { color: var(--good); }
+  code { background: var(--fill); padding: 0 4px; border-radius: 5px; font-size: 13px; word-break: break-all; }
+
+  header { padding: 8px 10px 8px; padding-top: max(8px, env(safe-area-inset-top)); border-bottom: 1px solid var(--line); flex-shrink: 0; z-index: 2; }
+  .top { display: flex; align-items: center; gap: 8px; }
+  .logo { flex: 0 0 auto; display: grid; } .logo .ic { width: 22px; height: 22px; fill: currentColor; stroke: none; }
+  .conn { width: 9px; height: 9px; border-radius: 50%; background: var(--bad); flex: 0 0 auto; }
+  .conn.on { background: var(--good); }
+  #modeBtn { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 2px; min-height: 40px; font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #menuBtn { padding: 4px 10px; line-height: 0; min-height: 40px; }
+  .stop { background: color-mix(in srgb, var(--bad) 18%, transparent); border-color: var(--bad); color: var(--badt); font-weight: 800; padding: 4px 11px; min-height: 40px; }
+  #status { min-height: 32px; padding: 2px 9px; border-radius: 16px; font-size: 13px; font-weight: 700; border-color: var(--warn); color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); white-space: nowrap; }
+  #status.cards { border-color: var(--warn); color: var(--warn); background: none; }
+  .chips { display: flex; gap: 6px; margin-top: 6px; overflow-x: auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 2px 12px; min-height: 34px; border-radius: 18px; font-size: 13.5px; }
+  .chip.sel { border-color: var(--text); background: var(--fill2); }
+  .chip .d { width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
+  .chip .d.busy { background: var(--warn); animation: pulse 1s infinite; } .chip .d.out { background: var(--bad); }
+  .chip.relay { margin-left: auto; color: var(--muted); font-size: 12.5px; }
+  .chip.relay.warn { color: var(--warn); border-color: var(--warn); }
+  .u { color: var(--muted); font-size: 12px; } .u.warn { color: var(--warn); } .u.bad { color: var(--bad); font-weight: 700; }
+  .acct { font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--line2); color: var(--muted); }
+  .acct.out { border-color: var(--bad); color: var(--badt); }
+  @keyframes pulse { 50% { opacity: .45; } }
+  /* 12-22 simpler screen: one chat; the panel pills open from the title, the send options from the "To" line */
+  #modeBtn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; line-height: 1.25; min-height: 48px; font-size: 17px; }
+  #modeBtn small { font-weight: 500; font-size: 13.5px; color: var(--muted); }
+  #menuBtn, #filesBtn { min-width: 48px; min-height: 48px; padding: 0; display: grid; place-items: center; }
+  #filesBtn[hidden], #stop[hidden] { display: none; }
+  #stop { min-height: 48px; padding: 4px 14px; }
+  body:not(.panels) #chips { display: none; }
+  #toBtn { display: block; width: 100%; min-height: 34px; padding: 6px 11px 0; border: 0; background: none; text-align: left; font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #toBtn b { color: var(--text); }
+  body:not(.opts) #cmeta { display: none; }
+  .cmeta { flex-wrap: wrap; }
+  .cmeta select, .cmeta input { min-height: 44px; height: 44px; font-size: 15px; border-radius: 10px; }
+  .side button { height: 48px; width: 48px; } #sendBtn { min-height: 48px; }
+  .m .who { font-size: 13px; }
+  #mMore > summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; } #mMore > summary::after { content: '›'; margin-left: auto; font-size: 20px; } #mMore[open] > summary::after { transform: rotate(90deg); }
+  .frow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; margin: 6px 0; text-align: left; }
+  .frow .ic { flex: 0 0 auto; width: 24px; height: 24px; } .frow span { min-width: 0; flex: 1; overflow-wrap: anywhere; } .frow small { display: block; color: var(--muted); }
+  .fview video, .fview img, .fview audio { display: block; width: 100%; max-height: 65vh; object-fit: contain; border-radius: 12px; background: #000; } .fview audio { background: none; }
+  a.bigbtn { display: grid; place-items: center; min-height: 52px; margin-top: 10px; border-radius: 12px; background: var(--go); color: var(--got); font-weight: 700; text-decoration: none; }
+  a.bigbtn.second { background: var(--fill); color: var(--text); border: 1px solid var(--line2); }
+  html[data-size="big"] #feed, html[data-size="big"] #cards, html[data-size="big"] #sbody, html[data-size="big"] #msg { zoom: 1.15; }
+  html[data-size="huge"] #feed, html[data-size="huge"] #cards, html[data-size="huge"] #sbody, html[data-size="huge"] #msg { zoom: 1.32; }
+  button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--gemini); outline-offset: 2px; }
+  header { transition: margin-top .2s ease; }
+  header.hid { margin-top: calc(-1 * var(--hh, 90px)); }
+  /* the relay row shows only when it needs you: paused, or near the turn limit */
+  #relayBar { display: flex; align-items: center; gap: 8px; margin: 8px 10px 0; padding: 6px 8px 6px 12px; border-radius: 14px; border: 1px solid var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); font-size: 13.5px; flex-shrink: 0; }
+  #relayBar .turn { flex: 1; min-width: 0; color: var(--warn); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  #red { display: flex; align-items: center; gap: 8px; margin: 8px 10px 0; padding: 4px 6px 4px 12px; border-radius: 14px; border: 1px solid var(--bad); background: color-mix(in srgb, var(--bad) 16%, transparent); font-size: 13.5px; flex-shrink: 0; }
+  #red span { flex: 1; min-width: 0; font-weight: 700; }
+  #banner { display: none; margin: 8px 10px 0; padding: 9px 12px; border-radius: 12px; background: color-mix(in srgb, var(--bad) 20%, transparent); border: 1px solid var(--bad); color: var(--badt); font-size: 14px; flex-shrink: 0; }
+  #banner.show { display: block; } #banner.okb { background: color-mix(in srgb, var(--good) 18%, transparent); border-color: var(--good); color: var(--goodt); }
+
+  #cards { padding: 0 10px; max-height: 45%; overflow-y: auto; flex: 0 1 auto; min-height: 0; } /* shrinks before the composer is ever pushed down */
+  #cards.flash .card { box-shadow: 0 0 0 2px var(--warn); }
+  #cardsMini { display: none; margin: 6px 10px 0; min-height: 36px; font-size: 13.5px; border-color: var(--warn); color: var(--text); background: var(--fill); flex-shrink: 0; }
+  .card { margin: 10px 0 0; padding: 12px; border-radius: 16px; border: 1px solid var(--warn); background: var(--cardbg); }
+  .card.q { border-color: var(--warn); background: var(--cardq); }
+  .card .t { font-weight: 700; margin-bottom: 6px; }
+  .card pre { white-space: pre-wrap; word-break: break-word; background: var(--well); padding: 8px; border-radius: 10px; font-size: 13px; max-height: 26vh; overflow: auto; margin: 6px 0; }
+  .card textarea, .card input { width: 100%; margin: 6px 0; }
+  .card textarea { resize: none; max-height: 30vh; }
+  .row { display: flex; gap: 8px; }
+  .row > button { flex: 1; font-weight: 700; }
+  .ok { background: var(--go); border-color: var(--gol); color: var(--got); }
+  .no { background: color-mix(in srgb, var(--bad) 18%, transparent); border-color: var(--bad); color: var(--badt); }
+  .go { background: var(--go); border-color: var(--gol); color: var(--got); font-weight: 700; }
+  /* on-screen keyboard open (the page is then only the space above it): just what you type into stays */
+  body.kb header .chips, body.kb #relayBar, body.kb #red { display: none; }
+  body.kb.typing #cards { display: none; }
+  body.kb.typing #cardsMini.has { display: block; }
+  body.kb.answering #feed, body.kb.answering footer { display: none; }
+  body.kb.answering #cards { max-height: none; flex: 1; }
+
+  #feed { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 12px 14px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; overflow-x: hidden; }
+  .m pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; margin: 6px 0; max-height: 40vh; overflow: auto; }
+  .m { margin: 12px 0; padding: 10px 13px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); word-wrap: break-word; line-height: 1.5; }
+  .m .who { font-size: 11.5px; font-weight: 700; margin-bottom: 4px; letter-spacing: .3px; }
+  .m.me { background: color-mix(in srgb, var(--acc) 18%, var(--glass)); border-color: color-mix(in srgb, var(--acc) 40%, transparent); margin-left: 34px; }
+  .m.in { background: none; }
+  .m.sys, .m.res, .m.relay { background: none; border: none; padding: 1px 4px; margin: 4px 0; color: var(--faint); font-size: 12px; }
+  .m.err { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
+  .m.live { border-style: dashed; color: var(--muted); }
+  .m.work { display: flex; align-items: center; gap: 8px; background: none; border: none; padding: 2px 4px; color: var(--muted); font-size: 13px; }
+  .m.work span { flex: 1; }
+  .m img { display: block; max-width: 100%; max-height: 60vh; margin: 8px 0 2px; border-radius: 12px; border: 1px solid var(--line); }
+  .imgname { font-size: 11px; color: var(--muted); word-break: break-all; }
+  details.tool { margin: 2px 0; padding: 1px 6px; border-radius: 10px; font-size: 12px; color: var(--faint); }
+  details.tool summary { cursor: pointer; list-style: none; padding: 3px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  details.tool summary::-webkit-details-marker { display: none; }
+  details.tool.bad summary { color: var(--bad); }
+  details.tool pre { white-space: pre-wrap; word-break: break-word; margin: 4px 0; padding: 8px; border-radius: 10px; background: var(--well); max-height: 40vh; overflow: auto; font-size: 12px; color: var(--muted); }
+
+  details.act { margin: 4px 0; font-size: 12.5px; color: var(--faint); }
+  details.act > summary { list-style: none; cursor: pointer; padding: 6px 8px; border-radius: 10px; display: flex; align-items: center; gap: 6px; min-height: 32px; }
+  details.act > summary::-webkit-details-marker { display: none; }
+  details.act > summary i { font-style: normal; margin-left: auto; transition: transform .15s; }
+  details.act[open] > summary i { transform: rotate(90deg); }
+  details.act.running > summary { color: var(--text); }
+  details.act.bad > summary { color: var(--bad); }
+  details.act .steps { border-left: 2px solid var(--line2); margin: 2px 0 6px 10px; padding-left: 8px; }
+  .spin { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--fill2); border-top-color: var(--acc); animation: spin .8s linear infinite; flex: 0 0 auto; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* cards (12-16): one big primary button, the second choice under it, the note behind "Add a note" */
+  .card .big { width: 100%; min-height: 52px; font-size: 17px; font-weight: 800; margin-top: 8px; }
+  .card .second { width: 100%; min-height: 44px; margin-top: 8px; background: none; }
+  .card .second.no { color: var(--badt); }
+  .card .addnote { display: block; margin: 10px auto 0; background: none; border: 0; color: var(--muted); text-decoration: underline; min-height: 36px; font-size: 14px; }
+  .schip { font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line2); color: var(--muted); margin-left: 6px; }
+  .schip.approval, .schip.question { color: var(--warnt); border-color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); }
+  .schip.running { color: var(--text); border-color: var(--acc); background: color-mix(in srgb, var(--acc) 22%, transparent); }
+  .schip.paused { color: var(--text); border-color: color-mix(in srgb, var(--gemini) 55%, transparent); }
+  /* composer: [📎 🎤] [box: target chips + text] [Send]; the buttons never move or shrink, the box grows upward to 40 % */
+  footer { border-top: 1px solid var(--line); padding: 8px 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); flex-shrink: 0; }
+  .compose { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: end; }
+  .side { display: flex; flex-direction: column; gap: 6px; }
+  .side button { width: 44px; padding: 0; font-size: 18px; flex-shrink: 0; }
+  #sendBtn { padding: 0 14px; min-width: 62px; flex-shrink: 0; }
+  .cbox { min-width: 0; border: 1px solid var(--line2); border-radius: 16px; background: var(--well); }
+  .cbox:focus-within { border-color: var(--acc); }
+  .cmeta { display: flex; gap: 4px; padding: 5px 5px 0; overflow-x: auto; scrollbar-width: none; }
+  .cmeta::-webkit-scrollbar { display: none; }
+  .cmeta select, .cmeta input { flex: 0 0 auto; min-height: 28px; height: 28px; padding: 0 8px; font-size: 12.5px; border-radius: 14px; background: var(--fill); border: 1px solid var(--line2); max-width: 62vw; }
+  .cmeta input { width: 130px; }
+  .cmeta #to { font-weight: 700; color: var(--text); }
+  #msg { display: block; width: 100%; resize: none; min-height: 42px; max-height: 40vh; border: 0; background: none; padding: 7px 11px 9px; outline: none; overflow-y: auto; }
+  #mic.on { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 20%, transparent); animation: pulse 1s infinite; }
+  .att { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 6px; scrollbar-width: none; }
+  .att:empty { display: none; }
+  .achip { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; max-width: 220px; height: 40px; padding: 3px 4px 3px 4px; border-radius: 12px; border: 1px solid var(--line2); background: var(--fill); font-size: 12.5px; position: relative; overflow: hidden; }
+  .achip img { width: 32px; height: 32px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; }
+  .achip i { font-style: normal; width: 26px; text-align: center; flex: 0 0 auto; }
+  .achip .an { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .achip .as { color: var(--muted); white-space: nowrap; flex: 0 0 auto; font-size: 11.5px; }
+  .achip .ax { min-height: 32px; width: 32px; padding: 0; border: 0; background: none; color: var(--muted); flex: 0 0 auto; }
+  .achip.err { border-color: var(--bad); } .achip.err .as { color: var(--bad); }
+  .achip .prog { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--acc); }
+  .sent { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .sent .achip { height: auto; min-height: 36px; }
+  .sent a { color: inherit; text-decoration: none; }
+
+  /* full-screen sheets: menu, team, settings, history, usage, providers, Flow, versions */
+  .sheet { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; background: var(--sheet);
+    -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+  .shead { display: flex; align-items: center; gap: 8px; padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top)); border-bottom: 1px solid var(--line); }
+  .shead h2 { flex: 1; margin: 0; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sbody { flex: 1; overflow-y: auto; padding: 10px 12px calc(20px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid button { min-height: 64px; text-align: left; display: flex; flex-direction: column; justify-content: center; }
+  .grid button small { color: var(--muted); font-size: 12px; }
+  .box { margin: 10px 0; padding: 12px; border-radius: 16px; border: 1px solid var(--line); background: var(--glass); }
+  .box h3 { margin: 0 0 6px; font-size: 15.5px; }
+  .sw { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .sw:last-child { border-bottom: 0; }
+  .sw .txt { flex: 1; } .sw .txt small { display: block; color: var(--muted); font-size: 13px; }
+  .toggle { appearance: none; -webkit-appearance: none; width: 52px; height: 32px; border-radius: 20px; background: var(--fill2); border: 1px solid var(--line2); position: relative; flex: 0 0 auto; margin: 0; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .toggle:checked { background: var(--acc); border-color: var(--acc); }
+  .toggle:checked::after { left: 23px; }
+  .toggle.risky:checked { background: var(--warn); border-color: var(--warn); }
+  .opt { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; margin: 6px 0; }
+  .opt.sel { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 20%, transparent); }
+  .opt .tag { margin-left: auto; font-size: 12px; color: var(--warn); }
+  .hitem { display: block; width: 100%; text-align: left; margin: 6px 0; }
+  .hitem small { display: block; color: var(--muted); font-size: 12.5px; }
+  .snip { font-size: 13px; color: var(--muted); margin: 3px 0 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td, th { text-align: left; padding: 5px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .bar { display: inline-block; width: 46px; height: 6px; border-radius: 4px; background: var(--fill2); vertical-align: middle; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--acc); }
+  .shot { display: block; width: 100%; border-radius: 12px; border: 1px solid var(--line); margin-top: 8px; }
+  .stills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .stills img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+  .prov .head { display: flex; align-items: center; gap: 8px; }
+  .prov .head b { flex: 1; }
+  .prov input:not([type=checkbox]) { width: 100%; margin: 6px 0; }
+  .sbody { overflow-x: hidden; }
+  .prov .row button { font-weight: 600; }
+  .themes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .themes button { flex: 1 1 28%; }
+  .themes button.sel { border-color: var(--text); background: var(--fill2); }
+  .sw-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  pre.mdout { white-space: pre-wrap; word-break: break-word; font-size: 12px; background: var(--well); padding: 10px; border-radius: 12px; max-height: 50vh; overflow: auto; }
+  ul.pc { margin: 6px 0 0; padding-left: 20px; } ul.pc li { margin: 4px 0; }
+.tt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.tt small{flex:1 1 60%}.tt button{margin-left:auto}.tarm{padding:6px 0;border-bottom:1px solid var(--line)}.tarm small{display:block}.tarm.win b{color:var(--good)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="m20.5 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6l8.1-8.1"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></symbol><symbol id="i-film" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 5v14M16 5v14M4 9.7h4M4 14.3h4M16 9.7h4M16 14.3h4"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM11 12.2 19.5 4M16 7.4l3 3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5V12l3 2"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></symbol><symbol id="i-signin" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M4 12h11M11 8l4 4-4 4"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M5 18.5v-13A2.5 2.5 0 0 1 7.5 3H19v18H7.5A2.5 2.5 0 0 1 5 18.5zM5 18.5A2.5 2.5 0 0 1 7.5 16H19"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20v-9M12 20V4M19 20v-6"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.6 9.5a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.7M12 16.5v.01"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 6h6l2 2.5h9V19h-17z"/></symbol><symbol id="i-reload" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L20 9.3M20 4.5v4.8h-4.8"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6.5 9.5V20h11V9.5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17M15.5 9v.01"/></symbol><symbol id="i-text" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM9 12h7M9 16h5"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/></symbol><symbol id="i-zip" viewBox="0 0 24 24"><path d="M4 4h16v5H4zM5.5 9v11h13V9M10 13h4"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M9 5a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 0 0 9 5zM3 19.5c0-3.3 2.5-5 6-5s6 1.7 6 5M16 5.3a3.3 3.3 0 0 1 0 6M18 15c2 .8 3 2.3 3 4.5"/></symbol><symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0zM12 17v4"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></symbol><symbol id="i-pc" viewBox="0 0 24 24"><path d="M4 5h16v11H4zM9 20h6M12 16v4"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><rect x="2" y="9" width="5" height="12" rx="1.5"/><rect x="9.5" y="3" width="5" height="18" rx="1.5"/><rect x="17" y="12" width="5" height="9" rx="1.5"/></symbol></svg>
+<header class="glass" id="hdr">
+  <div class="top">
+    <span class="logo"><svg class="ic" aria-hidden="true"><use href="#i-mark"/></svg></span><span class="conn" id="conn" title="Connection to the PC"></span>
+    <button id="modeBtn" aria-expanded="false" aria-controls="chips"><b>Ensemble</b><small id="sayState" role="status">Connecting…</small></button>
+    <button id="status" hidden aria-label="Needs you"></button>
+    <button id="filesBtn" aria-label="Files" hidden><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></button>
+    <button id="menuBtn" aria-label="Menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <button class="stop" id="stop" hidden>Stop</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+<div id="relayBar" hidden><span class="turn" id="turn"></span><button class="small" id="redirectBtn">Redirect</button><button class="small go" id="resume">Continue</button></div>
+<div id="red" hidden><span>Red alert: a PRODUCTS file changed</span><button class="small" id="redView">View</button><button class="small" id="redOk" aria-label="Dismiss"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+<div id="banner" role="status"></div>
+<div id="cards"></div>
+<button id="cardsMini"></button>
+<main id="feed"></main>
+<footer class="glass">
+  <div class="att" id="att"></div>
+  <div class="compose">
+    <div class="side"><button id="mic" hidden aria-label="Dictate"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button><button id="attBtn" aria-label="Attach files or take a photo"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg></button></div>
+    <div class="cbox">
+      <button id="toBtn" aria-expanded="false" aria-controls="cmeta"></button>
+      <div class="cmeta" id="cmeta"><select id="to" aria-label="Send to"></select><select id="wm" aria-label="Work mode"></select><select id="wp" aria-label="Product"></select><input id="nn" maxlength="40" placeholder="New product's name" aria-label="New product's name"></div>
+      <textarea id="msg" rows="1" placeholder="Type, or dictate with the keyboard's mic"></textarea>
+    </div>
+    <button id="sendBtn" class="go">Send</button>
+  </div>
+  <input type="file" id="attIn" multiple hidden>
+</footer>
+<section class="sheet" id="sheet" hidden>
+  <div class="shead"><button class="small" id="back">‹ Back</button><h2 id="stitle"></h2><button class="small" id="sclose" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="sbody" id="sbody"></div>
+</section>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ic = (n) => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`; // icons: the sprite at the top of the page
+  const COLORS = { max: 'var(--max)', gemini: 'var(--gemini)', pro: 'var(--pro)', free: 'var(--free)' };
+  const IMG = /[A-Za-z]:\\[^\n`*?"<>|]*?\.(?:png|jpe?g|webp)/gi;
+  const DRAFT = 'ensemble.phone.draft';
+  let st = null, key = '', filter = 'all', shownCards = '', lastN = -1, failing = 0, redSeen = +localStorage.getItem('ensemble.phone.red') || 0;
+  const openTools = new Set(), openActs = new Set();
+
+  // ---------- theme (same three as the window; kept on this phone) ----------
+  const THEMES = { dark: 'Dark', light: 'Light', violet: 'Violet', ember: 'Ember', ocean: 'Ocean' };
+  const themeNow = () => { const t = localStorage.getItem('ensemble.look'); return THEMES[t] ? t : 'dark'; };
+  function setTheme(t) {
+    if (!THEMES[t]) t = 'dark';
+    if (t === 'dark') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = t;
+    localStorage.setItem('ensemble.look', t);
+    document.querySelector('meta[name=theme-color]').content = { dark: '#1b1d1b', light: '#fbfbfa', violet: '#151229', ember: '#22100f', ocean: '#0a1626' }[t];
+  }
+  setTheme(themeNow());
+  const DIRECT = !location.pathname.replace(/index\.html$/, '').slice(1); // the direct entrance has no secret link in the address
+  const SIZES = { normal: 'Normal', big: 'Large', huge: 'Extra large' };
+  const sizeNow = () => { const s = localStorage.getItem('ensemble.size'); return SIZES[s] ? s : 'normal'; };
+  const setSize = (s) => { document.documentElement.dataset.size = s; localStorage.setItem('ensemble.size', s); };
+  setSize(sizeNow());
+
+  // ---------- text ----------
+  function md(t) { // **bold**, `code`, line breaks; picture paths become pictures (served read-only by the PC)
+    const text = String(t || '');
+    const imgs = [...new Set(text.match(IMG) || [])].slice(0, 4);
+    let h = esc(text).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
+    for (const p of imgs) h += `<img loading="lazy" src="img?p=${encodeURIComponent(p)}" alt=""><div class="imgname">${esc(p.split('\\').pop())}</div>`;
+    return h;
+  }
+  const label = (id) => st?.panels.find((p) => p.id === id)?.label || (id === '*' ? 'Ensemble' : id);
+  const color = (id) => COLORS[st?.panels?.find((p) => p.id === id)?.tint || id] || 'var(--text)';
+  const time = (t) => (t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+  const hm = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const fmtK = (n) => (n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(Math.round(n || 0)));
+  function toolSummary(e) {
+    const i = e.input || {};
+    const v = i.command || i.file_path || i.path || i.url || i.pattern || i.query || i.to || i.description || Object.values(i).find((x) => typeof x === 'string') || '';
+    return String(v).replace(/\s+/g, ' ').slice(0, 140);
+  }
+
+  // attachments in the chat: a chip each; pictures show a small preview (served read-only from Downloads\_attachments)
+  const ATT_DIR = /\\_attachments\\/i;
+  function sentChips(files) {
+    if (!files?.length) return '';
+    return `<div class="sent">${files.map((f) => { const img = f.kind === 'image' && ATT_DIR.test(f.path || ''), src = `img?p=${encodeURIComponent(f.path)}`;
+      return `<a class="achip" ${img ? `href="${src}" target="_blank" rel="noopener"` : ''} title="${esc(f.path)}">${img ? `<img loading="lazy" src="${src}" alt="">` : `<i>${fileIcon(f.kind)}</i>`}<span class="an">${esc(f.name)}</span><span class="as">${fmtSize(f.size || 0)}</span></a>`; }).join('')}</div>`;
+  }
+  // Collapsed activity (12-16, idea from T3 Code, MIT: patterns only): a turn's tool lines and its result line fold into
+  // one line, "Worked for 2m 14s · 7 steps ›"; a running one shows "Working… 0:42 · 3 steps". Same rule as the window.
+  const durTxt = (ms) => { ms = Math.max(0, ms); const s = Math.round(ms / 1000); return s < 60 ? (ms < 10000 ? (ms / 1000).toFixed(1) : s) + ' s' : `${Math.floor(s / 60)}m ${s % 60}s`; };
+  const clockTxt = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  function feedHtml(list, live) {
+    const segs = [];
+    let g = null;
+    for (const e of list) {
+      if (e.kind === 'tool' || e.kind === 'result') {
+        if (!g || g.panel !== e.panel || g.closed || segs.at(-1) !== g) { g = { act: true, panel: e.panel, items: [], key: String(e.n ?? e.t), start: e.kind === 'result' ? e.t - (e.ms || 0) : e.t, end: e.t, steps: 0, errs: 0, closed: false }; segs.push(g); }
+        g.items.push(e); g.end = e.t;
+        if (e.kind === 'tool') { g.steps++; if (e.isError) g.errs++; } else g.closed = true;
+      } else segs.push(e);
+    }
+    const lastOf = {};
+    segs.forEach((x, i) => { if (x.act) lastOf[x.panel] = i; });
+    const busy = new Set((live && st?.panels || []).filter((p) => p.busy).map((p) => p.id));
+    return segs.map((x, i) => {
+      if (!x.act) return entry(x);
+      const run = live && !x.closed && busy.has(x.panel) && lastOf[x.panel] === i;
+      const stp = x.steps ? ` · ${x.steps} step${x.steps === 1 ? '' : 's'}` : '', bad = x.errs ? ` · ${x.errs} failed` : '';
+      const head = run ? `<span class="spin"></span>Working… ${clockTxt(Date.now() - x.start)}${stp}${bad}` : `Worked for ${durTxt(x.end - x.start)}${stp}${bad}`;
+      return `<details class="act${run ? ' running' : ''}${x.errs ? ' bad' : ''}" data-g="${esc(x.key)}"${openActs.has(x.key) ? ' open' : ''}><summary><span style="color:${color(x.panel)}">${esc(label(x.panel))}</span> · ${head} <i>›</i></summary><div class="steps">${x.items.map(entry).join('')}</div></details>`;
+    }).join('');
+  }
+  // sessions with a status chip (the one you are in: Approval / Question / Running / Paused / Done), as in the window
+  function curChip() {
+    if (!st) return ['done', 'Done'];
+    if (st.pending.some((c) => c.type === 'approval')) return ['approval', 'Approval'];
+    if (st.pending.length) return ['question', 'Question'];
+    if (st.panels.some((p) => p.busy)) return ['running', 'Running'];
+    if (st.relay?.paused) return ['paused', 'Paused'];
+    return ['done', 'Done'];
+  }
+  function sessRows(r, n = 80) {
+    const list = (r.list || []).slice(0, n);
+    if (!list.length) return '<p class="muted">No saved sessions yet.</p>';
+    return list.map((s) => { const [k, t] = s.id === r.current ? curChip() : ['done', 'Done'];
+      return `<button class="hitem" data-id="${esc(s.id)}"><b>${esc(s.title || 'Untitled')}${s.id === r.current ? ' <span class="goodc">· now</span>' : ''}<span class="schip ${k}">${t}</span></b><small>${time(s.updated)} · ${s.tasks || 0} tasks${s.messages != null ? ` · ${s.messages} messages` : ''}</small></button>`; }).join('');
+  }
+  function bindSess(box) { box.querySelectorAll('.hitem').forEach((b) => { b.onclick = () => { hId = b.dataset.id; openView('session'); }; }); }
+  function entry(e) {
+    const who = `<div class="who" style="color:${color(e.panel)}">${esc(label(e.panel))}${e.role ? ' · ' + esc(e.role) : ''}</div>`;
+    switch (e.kind) {
+      case 'task': return `<div class="m me"><div class="who">Task from you → ${esc(label(e.panel))}</div>${md(e.text)}${sentChips(e.files)}</div>`;
+      case 'user': return `<div class="m me"><div class="who">You → ${esc(label(e.panel))}</div>${md(e.text)}${sentChips(e.files)}</div>`;
+      case 'assistant': return `<div class="m">${who}${md(e.text)}</div>`;
+      case 'incoming': { const [h, ...r] = String(e.text).split('\n'); return `<div class="m in"><div class="who" style="color:${color(e.panel)}">to ${esc(label(e.panel))} · ${esc(h.replace(/^\[|\]$/g, '').slice(0, 90))}</div>${md(r.join('\n'))}</div>`; }
+      case 'relayed': return `<div class="m relay">→ ${esc(label(e.panel))} sent to ${esc(label(e.to))} · turn ${e.turn}/${esc(e.limit)}</div>`;
+      case 'tool': return `<details class="tool${e.isError ? ' bad' : ''}" data-n="${e.n}"${openTools.has(e.n) ? ' open' : ''}><summary><span style="color:${color(e.panel)}">${esc(label(e.panel))}</span> · ${esc(String(e.name || '').replace(/^mcp__\w+__/, ''))} ${esc(toolSummary(e))}</summary>${e.input ? `<pre>${esc(JSON.stringify(e.input, null, 1))}</pre>` : ''}${e.result ? `<pre>${esc(e.result)}</pre>` : ''}</details>`;
+      case 'result': return `<div class="m res">${esc(label(e.panel))} done · ${(e.tokens || 0).toLocaleString()} tokens · ${((e.ms || 0) / 1000).toFixed(0)} s${e.isError ? ' · ' + esc(e.subtype || 'error') : ''}</div>`;
+      case 'approval': return `<div class="m sys">${e.outcome === 'allowed' ? '✓ Allowed' : e.outcome === 'denied' ? '✕ Denied' : 'Waiting for your OK'}: ${esc(e.tool || e.path || '')}</div>`;
+      case 'question': return `<div class="m in">${who}<b>Asked you:</b> ${md(e.question)}<div class="muted">${e.answer ? 'You: ' + esc(e.answer) : e.skipped ? 'Skipped' : 'waiting'}</div></div>`;
+      case 'red-alert': return `<div class="m err">Red alert: a PRODUCTS file changed<pre>${esc((e.lines || []).join('\n'))}</pre></div>`;
+      case 'lock-blocked': return `<div class="m sys">${esc(e.owner)} was writing <code>${esc(e.path)}</code>: ${esc(label(e.panel))} was told to wait.</div>`;
+      case 'error': return `<div class="m err">${who}${esc(e.text)}</div>`;
+      case 'relay-paused': return `<div class="m sys">Relay paused: ${esc(e.reason)}</div>`;
+      case 'relay-resumed': return `<div class="m sys">Relay continued</div>`;
+      case 'roles': return `<div class="m sys">Roles: ${Object.entries(e.roles || {}).map(([k, r]) => esc(label(k)) + ' = ' + esc(r)).join(', ')}</div>`;
+      case 'system': return `<div class="m sys">${esc(e.text)}</div>`;
+      default: return '';
+    }
+  }
+
+  // ---------- header: one slim row; the details live in small sheets ----------
+  const usageSpans = (p, n = 2) => (p.usage || []).slice(0, n).map((w) => (w.pct == null ? '' : `<span class="u${w.pct >= 95 ? ' bad' : w.pct >= 80 ? ' warn' : ''}">${esc(w.label)} ${Math.round(w.pct)}%</span>`)).join(' ');
+  const acctBadge = (p) => (p.out ? `<span class="acct out">out · back ${hm(p.out)}</span>` : p.account ? `<span class="acct">on ${esc(p.account.replace(/^Claude /, ''))}</span>` : '');
+  const shortTeam = (m) => String(m || 'Ensemble').replace(/\s*\(([^)]*)\)/, ' · $1');
+  const nearLimit = (r) => !r.noLimit && r.limit && r.turn >= r.limit - 2;
+  let pillSig = '';
+  const n0 = () => st?.pending.length || 0;
+  function renderHeader() {
+    const s = st.settings || {}, r = st.relay || {};
+    const busyNow = st.panels.filter((p) => p.busy);
+    $('sayState').textContent = n0() ? 'Waiting for you' : r.paused ? 'Paused' : busyNow.length ? `${busyNow.map((p) => p.label).join(' and ')} ${busyNow.length > 1 ? 'are' : 'is'} working` : 'Ready';
+    $('stop').hidden = !busyNow.length;
+    // one badge: the number of cards waiting, and while a switch that skips a card or the turn limit is on
+    const risky = !!(s.autoApprove || s.noLimit), n = st.pending.length;
+    $('status').hidden = !risky && !n;
+    $('status').textContent = `${risky ? '!' : ''}${risky && n ? ' ' : ''}${n ? n + (risky ? '' : ' waiting') : ''}`;
+    $('status').title = [n ? `${n} waiting for you` : '', s.autoApprove ? 'Auto-approve is ON' : '', s.noLimit ? 'No turn limit is ON' : ''].filter(Boolean).join(' · ');
+    $('status').setAttribute('aria-label', $('status').title);
+    $('status').classList.toggle('cards', !!n);
+    // panels: name + dot only; the meters are a tap (on a picked pill) or a long press away
+    const relayTxt = r.paused ? 'Paused' : `${r.turn || 0}/${r.noLimit ? '∞' : r.limit || '–'}`;
+    const sig = JSON.stringify([filter, st.panels.map((p) => [p.id, p.label, p.busy, !!p.out]), relayTxt, nearLimit(r) || r.paused]);
+    if (sig !== pillSig) {
+      pillSig = sig;
+      $('chips').innerHTML = `<button class="chip${filter === 'all' ? ' sel' : ''}" data-f="all">All</button>` + st.panels.map((p) =>
+        `<button class="chip${filter === p.id ? ' sel' : ''}" data-f="${esc(p.id)}"><span class="d${p.out ? ' out' : p.busy ? ' busy' : ''}"></span><span style="color:${color(p.id)}">${esc(p.label)}</span></button>`).join('')
+        + `<button class="chip relay${nearLimit(r) || r.paused ? ' warn' : ''}" id="relayChip" aria-label="Relay">${relayTxt}</button>`;
+      $('chips').querySelectorAll('.chip[data-f]').forEach((c) => {
+        let t = 0, long = false;
+        c.onpointerdown = () => { long = false; t = setTimeout(() => { long = true; if (c.dataset.f !== 'all') { pId = c.dataset.f; openView('panel'); } }, 550); };
+        c.onpointerup = c.onpointerleave = c.onpointercancel = () => clearTimeout(t);
+        c.oncontextmenu = (e) => e.preventDefault();
+        c.onclick = () => {
+          if (long) return;
+          if (c.dataset.f !== 'all' && filter === c.dataset.f) { pId = c.dataset.f; openView('panel'); return; } // a second tap: its sheet
+          filter = c.dataset.f; lastN = -1; render();
+        };
+      });
+      $('relayChip').onclick = () => openView('relay');
+    }
+    // the relay row only when it needs you: paused, or 2 turns before the limit
+    $('relayBar').hidden = !(r.paused || nearLimit(r));
+    $('turn').textContent = r.paused ? 'Paused' + (r.reason ? ': ' + r.reason : '') : `Turn ${r.turn} of ${r.limit}: near the limit`;
+    $('resume').hidden = !r.paused;
+    // composer target chip: a new task (to the lead) or a message to any panel
+    const cur = $('to').value;
+    $('to').innerHTML = `<option value="task">New task → ${esc(label(st.lead))}</option>` + st.panels.map((p) => `<option value="${esc(p.id)}">→ ${esc(p.label)}${p.role === 'lead' ? ' (lead)' : ''}</option>`).join('');
+    const anyBusy = st.panels.some((p) => p.busy);
+    $('to').value = cur && [...$('to').options].some((o) => o.value === cur) ? cur : (anyBusy || st.entries.length ? st.lead : 'task');
+    workUI(); toLine();
+    $('red').hidden = !(st.red && st.red.at > redSeen); // until dismissed on this phone
+    $('cardsMini').classList.toggle('has', !!n);
+    $('cardsMini').textContent = n ? `${n} waiting for you: tap to answer` : '';
+    if (view === 'panel') VIEWS.panel.draw();
+    if (view === 'relay') VIEWS.relay.draw();
+    if (view === 'panels') VIEWS.panels.draw();
+  }
+  $('status').onclick = () => {
+    if (st?.pending.length) { showCards(); return; }
+    openView('settings');
+  };
+  function showCards() {
+    document.activeElement?.blur?.();
+    $('cards').scrollIntoView({ block: 'start' }); $('cards').scrollTop = 0;
+    $('cards').classList.add('flash'); setTimeout(() => $('cards').classList.remove('flash'), 1200);
+  }
+  $('cardsMini').onclick = showCards;
+  async function stopPanel(id) { const r = await act({ action: 'interrupt', panel: id }); if (!r.ok) toast(r.error || 'Not stopped'); poll(true); }
+
+  // ---------- work modes (shown for a new task only; Ensemble itself checks the choice) ----------
+  let workSig = '';
+  function workUI(force) {
+    const task = $('to').value === 'task', w = st.work;
+    $('wm').hidden = !task;
+    if (!w) { $('wp').hidden = $('nn').hidden = true; return; }
+    const sig = JSON.stringify(w.products);
+    if (!$('wm').options.length) { $('wm').innerHTML = w.modes.map((x) => `<option value="${esc(x.id)}">${esc(x.label)}</option>`).join(''); $('wm').value = w.last.mode; force = true; }
+    if (force || sig !== workSig) { // only when something changed, so an open list is not rebuilt under the finger
+      const m = $('wm').value, cur = workSig ? $('wp').value : w.last.product, of = (...s) => w.products.filter((p) => s.includes(p.state));
+      workSig = sig;
+      const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+      $('wp').innerHTML = m === 'general' ? opt('', '') : m === 'production' ? opt('', 'Which product?') + of('ready').map((p) => opt(p.id, p.id)).join('') + '<option disabled>Not here? Start it in mode 3</option>'
+        : m === 'research' ? opt('general', 'General (library)') + of('ready', 'setup', 'none').map((p) => opt(p.id, p.id)).join('')
+          : opt('', '+ New product') + of('setup').map((p) => opt(p.id, 'Continue ' + p.id)).join('');
+      $('wp').value = [...$('wp').options].some((o) => o.value === cur && !o.disabled) ? cur : $('wp').options[0].value;
+    }
+    $('wp').hidden = !task || $('wm').value === 'general'; // mode 0: no product
+    const hint = w.modes.find((x) => x.id === $('wm').value)?.hint;
+    $('msg').placeholder = task ? hint || 'What should the team do?' : 'Message ' + label($('to').value);
+    $('nn').hidden = !(task && $('wm').value === 'newproduct' && !$('wp').value);
+  }
+  function toLine() { // one line instead of four lists; a tap opens them
+    const task = $('to').value === 'task', o = (id) => $(id).selectedOptions[0]?.textContent || '';
+    $('toBtn').innerHTML = task ? `<b>New task</b>${$('wm').value && $('wm').value !== 'general' ? ' · ' + esc(o('wm')) + ($('wp').hidden ? '' : ' · ' + esc(o('wp'))) : ''} · change` : `To <b>${esc(label($('to').value))}</b> · change`;
+  }
+  $('toBtn').onclick = () => { const on = document.body.classList.toggle('opts'); $('toBtn').setAttribute('aria-expanded', on); };
+  $('wm').onchange = () => { workUI(true); toLine(); };
+  $('wp').onchange = $('to').onchange = () => { workUI(true); toLine(); };
+
+  // ---------- cards: OK cards and questions, with a phone notification ----------
+  function renderCards() {
+    const sig = st.pending.map((c) => c.key).join(',');
+    if (sig === shownCards) return;
+    const before = shownCards ? shownCards.split(',') : [];
+    const fresh = st.pending.filter((c) => !before.includes(c.key));
+    shownCards = sig;
+    if (fresh.length) alertCards(fresh);
+    document.title = st.pending.length ? `(${st.pending.length}) Ensemble` : 'Ensemble';
+    $('cards').innerHTML = st.pending.map((c) => c.type === 'question'
+      ? `<div class="card q" data-key="${esc(c.key)}"><div class="t" style="color:${color(c.panel)}">${esc(label(c.panel))} asks you</div><div>${md(c.question)}</div>
+         <textarea rows="2" placeholder="Your answer (tap the keyboard's mic to dictate)"></textarea><button class="ok big" data-a="answer">Answer</button><button class="second" data-a="skip">Skip</button></div>`
+      : `<div class="card" data-key="${esc(c.key)}"><div class="t">${c.kind === 'flow' ? (c.destroy ? 'Flow: this DELETES something. OK?' : 'Flow: this may spend credits. OK?') : c.kind === 'version' ? 'New workflow version: OK to save?' : c.kind === 'tune' ? 'Tune round: start it?' : c.kind === 'tune-approve' ? 'Tune: use the new version?' : esc(label(c.panel)) + ' needs your OK: ' + esc(c.tool || '')}</div>
+         ${c.command || c.path ? `<pre>${esc(c.command || c.path)}</pre>` : ''}${c.prompt ? `<div class="muted">Prompt:</div><pre>${esc(c.prompt)}</pre>` : ''}
+         <button class="ok big" data-a="allow">${c.kind === 'version' || c.kind === 'tune-approve' ? 'Approve' : c.kind === 'tune' ? 'Start round' : 'Allow'}</button><button class="second no" data-a="deny">${c.kind === 'tune-approve' ? 'Reject' : 'Deny'}</button>
+         <button class="addnote" data-note>Add a note</button><input hidden placeholder="Optional note (why not / what instead)"></div>`).join('');
+    $('cards').querySelectorAll('.card').forEach((el) => {
+      const c = st.pending.find((x) => x.key === el.dataset.key);
+      const nb = el.querySelector('[data-note]');
+      if (nb) nb.onclick = () => { nb.hidden = true; const i = el.querySelector('input'); i.hidden = false; i.focus(); };
+      el.querySelectorAll('button[data-a]').forEach((b) => { b.onclick = async () => {
+        el.querySelectorAll('button').forEach((x) => (x.disabled = true));
+        const a = b.dataset.a;
+        const r = c.type === 'question'
+          ? await act({ action: 'question', id: c.id, text: a === 'skip' ? '' : el.querySelector('textarea').value.trim() })
+          : await act({ action: 'approval', id: c.id, allow: a === 'allow', note: el.querySelector('input').value });
+        if (r && r.ok === false) toast(r.error || 'Could not send');
+        el.remove(); poll(true);
+      }; });
+    });
+  }
+  let swReg = null;
+  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js', { scope: './' }).then((r) => { swReg = r; }).catch(() => {});
+  const canNotify = () => 'Notification' in window && window.isSecureContext;
+  function alertCards(fresh) {
+    if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate([120, 60, 120]);
+    if (!canNotify() || Notification.permission !== 'granted' || !document.hidden) return;
+    const c = fresh[0];
+    const body = c.type === 'question' ? `${label(c.panel)} asks: ${String(c.question || '').slice(0, 120)}` : `${label(c.panel)} needs your OK${c.tool ? ': ' + c.tool : ''}`;
+    const o = { body, tag: 'ensemble-card', renotify: true, icon: 'icon-192.png', badge: 'icon-192.png' };
+    try { swReg ? swReg.showNotification('Ensemble is waiting for you', o) : new Notification('Ensemble is waiting for you', o); } catch {}
+  }
+
+  // ---------- feed ----------
+  function render() {
+    renderHeader(); renderCards();
+    const feed = $('feed');
+    const atBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80;
+    const list = st.entries.filter((e) => filter === 'all' || e.panel === filter || (e.kind === 'relayed' && e.to === filter));
+    let html = feedHtml(list, true);
+    for (const [pid, txt] of Object.entries(st.live || {})) if (filter === 'all' || filter === pid) html += `<div class="m live"><div class="who" style="color:${color(pid)}">${esc(label(pid))} is writing…</div>${esc(txt.slice(-600))}</div>`;
+    for (const p of st.panels) if (p.busy && (filter === 'all' || filter === p.id)) html += `<div class="m work"><span>● ${esc(p.label)} is working…</span><button class="small no" data-stop="${esc(p.id)}">Stop</button></div>`;
+    feed.innerHTML = html || '<div class="m sys">Nothing yet. Write or dictate a task below: it goes to the lead.</div>';
+    feed.querySelectorAll('[data-stop]').forEach((b) => { b.onclick = () => stopPanel(b.dataset.stop); });
+    feed.querySelectorAll('details.act').forEach((d) => { d.ontoggle = () => (d.open ? openActs.add(d.dataset.g) : openActs.delete(d.dataset.g)); });
+    feed.querySelectorAll('details.tool').forEach((d) => { d.ontoggle = () => (d.open ? openTools.add(+d.dataset.n) : openTools.delete(+d.dataset.n)); });
+    const n = st.entries.length ? st.entries[st.entries.length - 1].n : 0;
+    if (atBottom || lastN === -1 || n !== lastN) feed.scrollTop = feed.scrollHeight;
+    lastN = n;
+    if (view && LIVE_VIEWS.includes(view)) VIEWS[view].draw();
+  }
+
+  let toastT = 0;
+  function toast(t, good) { const b = $('banner'); b.textContent = t; b.classList.toggle('okb', !!good); b.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => b.classList.remove('show'), good ? 2500 : 5000); }
+  async function act(a) {
+    try { const r = await fetch('act', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(a) }); return await r.json(); }
+    catch { toast('Not connected to Ensemble'); return { ok: false }; }
+  }
+  let timer = null;
+  async function poll(now) {
+    clearTimeout(timer);
+    try {
+      const r = await fetch('state?v=' + (document.hidden ? 0 : 1) + (key && !now ? '&since=' + key : ''), { cache: 'no-store' });
+      if (r.status === 401 && DIRECT) { location.replace('./'); return; } // locked again: back to the lock page
+      if (!r.ok) throw new Error(r.status);
+      const s = await r.json();
+      if (failing > 2) $('banner').classList.remove('show');
+      failing = 0; $('conn').classList.add('on');
+      if (!s.same) { st = s; key = s.key; render(); } else key = s.key;
+    } catch {
+      failing++; $('conn').classList.remove('on');
+      if (failing > 2) { $('banner').classList.remove('okb'); $('sayState').textContent = 'Not connected'; $('banner').textContent = DIRECT ? 'Cannot reach your PC. Is it on, with Ensemble open? Trying again…' : 'Not connected. Is Ensemble open on the PC, with phone access on? Away from home: is Tailscale on, on this phone?'; $('banner').classList.add('show'); }
+    }
+    timer = setTimeout(poll, document.hidden ? 8000 : st?.panels?.some((p) => p.busy) ? 1200 : 2500);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(true); });
+
+  // ---------- composer ----------
+  const msg = $('msg');
+  // The page is the space above the on-screen keyboard (visualViewport), so Send stays in view; the box grows up to 40 %.
+  const vv = window.visualViewport;
+  let tallest = 0;
+  function layout() {
+    const h = Math.round(vv ? vv.height : window.innerHeight);
+    if (!document.querySelector('textarea:focus, input:focus')) tallest = Math.max(tallest, h);
+    tallest = Math.max(tallest, h);
+    document.body.style.height = h + 'px';
+    if (vv) document.body.style.transform = vv.offsetTop ? `translateY(${Math.round(vv.offsetTop)}px)` : '';
+    const kb = h < tallest * 0.72;
+    document.body.classList.toggle('kb', kb);
+    const f = document.activeElement;
+    document.body.classList.toggle('typing', kb && f === msg);
+    document.body.classList.toggle('answering', kb && !!f?.closest?.('#cards'));
+    $('hdr').style.setProperty('--hh', $('hdr').offsetHeight + 'px');
+    fit();
+  }
+  function fit() { msg.style.height = 'auto'; msg.style.height = Math.min(msg.scrollHeight + 2, Math.round((vv ? vv.height : innerHeight) * 0.4)) + 'px'; }
+  if (vv) { vv.addEventListener('resize', layout); vv.addEventListener('scroll', layout); }
+  window.addEventListener('resize', layout);
+  document.addEventListener('focusin', () => setTimeout(layout, 50));
+  document.addEventListener('focusout', () => setTimeout(layout, 50));
+  msg.value = localStorage.getItem(DRAFT) || ''; // kept over a reload or an Ensemble restart
+  msg.addEventListener('input', () => { fit(); localStorage.setItem(DRAFT, msg.value); });
+  // the header slides away while you scroll down the chat, and comes back when you scroll up
+  { let lastY = 0; $('feed').addEventListener('scroll', () => { const y = $('feed').scrollTop, d = y - lastY; if (Math.abs(d) > 12) { $('hdr').classList.toggle('hid', d > 0 && y > 60 && $('feed').scrollHeight - y - $('feed').clientHeight > 40); lastY = y; } }, { passive: true }); }
+
+  // 📎 attachments: the phone's file / camera picker, several at once; each file goes up on its own POST (secret link +
+  // Tailscale check like every action), with progress; Ensemble saves it into Downloads\_attachments\<day>\.
+  const ATT_MAX = 25 * 1024 * 1024, ATT_MSG = 100 * 1024 * 1024;
+  let att = [], attSeq = 0;
+  const fmtSize = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n >= 1024 ? Math.round(n / 1024) + ' KB' : n + ' B');
+  const fileIcon = (k) => ic({ image: 'image', pdf: 'file', text: 'text', video: 'film', audio: 'music', zip: 'zip' }[k] || 'clip');
+  function drawAtt() {
+    $('att').innerHTML = att.map((f) => `<span class="achip${f.state === 'err' ? ' err' : ''}" data-id="${f.id}">${f.thumb ? `<img src="${f.thumb}" alt="">` : `<i>${fileIcon(f.kind)}</i>`}<span class="an">${esc(f.label || f.name)}</span><span class="as">${f.state === 'up' ? Math.round(f.pct) + ' %' : f.state === 'err' ? esc(f.error) : fmtSize(f.size)}</span><button class="ax" aria-label="Remove">✕</button>${f.state === 'up' ? `<span class="prog" style="width:${f.pct}%"></span>` : ''}</span>`).join('');
+    $('att').querySelectorAll('.ax').forEach((b) => { b.onclick = () => { const id = +b.parentElement.dataset.id; const f = att.find((x) => x.id === id); f?.xhr?.abort(); if (f?.thumb) URL.revokeObjectURL(f.thumb); att = att.filter((x) => x.id !== id); drawAtt(); layout(); }; });
+  }
+  function upload(file, labelTxt = '') {
+    const f = { id: ++attSeq, name: file.name || 'photo.jpg', label: labelTxt, size: file.size, kind: /^image\//.test(file.type) ? 'image' : '', state: 'up', pct: 0, thumb: /^image\//.test(file.type) ? URL.createObjectURL(file) : '' };
+    const total = att.reduce((s, x) => s + (x.state !== 'err' ? x.size : 0), 0) + file.size;
+    att.push(f);
+    if (file.size > ATT_MAX) Object.assign(f, { state: 'err', error: 'over 25 MB' });
+    else if (total > ATT_MSG) Object.assign(f, { state: 'err', error: 'over 100 MB in all' });
+    drawAtt(); layout();
+    if (f.state === 'err') return;
+    const x = (f.xhr = new XMLHttpRequest());
+    x.open('POST', 'upload?name=' + encodeURIComponent(f.name));
+    x.upload.onprogress = (e) => { if (e.lengthComputable) { f.pct = (e.loaded / e.total) * 100; drawAtt(); } };
+    x.onload = () => { let r = {}; try { r = JSON.parse(x.responseText); } catch {} Object.assign(f, r.ok ? { state: 'ok', path: r.path, name: r.name, size: r.size, kind: r.kind } : { state: 'err', error: r.error || (x.status === 413 ? 'too big' : 'not attached') }); delete f.xhr; drawAtt(); };
+    x.onerror = () => { Object.assign(f, { state: 'err', error: 'upload failed' }); delete f.xhr; drawAtt(); };
+    x.send(file);
+  }
+  $('attBtn').onclick = () => $('attIn').click();
+  $('attIn').onchange = () => { [...$('attIn').files].forEach((x) => upload(x)); $('attIn').value = ''; };
+  // a running activity line ticks every second (the state itself only changes when something happens)
+  setInterval(() => { if (st && document.querySelector('#feed details.act.running') && !document.querySelector('#feed details[open]')) render(); }, 1000);
+  // a long paste (over 32 KB of text; a message may be 64 KB at most) goes up as a .txt attachment instead
+  msg.addEventListener('paste', (e) => {
+    const fs = [...(e.clipboardData?.files || [])];
+    if (fs.length) { e.preventDefault(); fs.forEach((x) => upload(x)); return; }
+    const text = e.clipboardData?.getData('text/plain') || '';
+    if (new Blob([text]).size > 32 * 1024) { e.preventDefault(); const d = new Date(); upload(new File([text], `pasted-text-${d.toISOString().slice(0, 19).replace(/[:T]/g, '-')}.txt`, { type: 'text/plain' }), 'Pasted text'); }
+  });
+
+  async function startTask(text, paths) {
+    const req = { action: 'task', text, mode: $('wm').value, product: $('wp').value, name: $('nn').hidden ? '' : $('nn').value, attachments: paths };
+    return act(req);
+  }
+  $('sendBtn').onclick = async () => {
+    const text = msg.value.trim(), to = $('to').value, files = att.filter((f) => f.state === 'ok');
+    if (!text && !(files.length && to !== 'task')) return;
+    if (att.some((f) => f.state === 'up')) { toast('Wait until the files are uploaded.'); return; }
+    if (to === 'task' && st?.panels?.some((p) => p.busy) && !confirm('The team is still working. Start a NEW task anyway?')) return;
+    if (to === 'task' && /<[A-Z][^<>]*>/.test(text) && !confirm('The task still has <…> parts that were not filled in. Start anyway?')) return;
+    $('sendBtn').disabled = true;
+    const paths = files.map((f) => f.path);
+    const r = to === 'task' ? await startTask(text, paths) : await act({ action: 'send', panel: to, text, attachments: paths });
+    $('sendBtn').disabled = false;
+    if (r && r.ok) { msg.value = ''; $('nn').value = ''; att = []; drawAtt(); localStorage.removeItem(DRAFT); fit(); if (to === 'task') $('to').value = st.lead; poll(true); }
+    else if (!r?.quiet) toast((r && r.error) || 'Not sent');
+  };
+  // Dictation: the keyboard's own mic always works; where the browser offers speech input, a 🎤 button too.
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR && window.isSecureContext) {
+    $('mic').hidden = false;
+    let rec = null;
+    $('mic').onclick = () => {
+      if (rec) { rec.stop(); return; }
+      rec = new SR(); rec.interimResults = false; rec.lang = navigator.language || 'en-US';
+      const start = msg.value;
+      rec.onresult = (e) => { msg.value = (start ? start + ' ' : '') + [...e.results].map((x) => x[0].transcript).join(' '); fit(); localStorage.setItem(DRAFT, msg.value); };
+      rec.onend = rec.onerror = () => { rec = null; $('mic').classList.remove('on'); };
+      $('mic').classList.add('on'); rec.start();
+    };
+  }
+  $('stop').onclick = async () => { if (confirm('Stop ALL panels now?')) { await act({ action: 'stop' }); poll(true); } };
+  $('resume').onclick = async () => { await act({ action: 'resume' }); poll(true); };
+  async function redirect() {
+    const t = prompt('Redirect: what should the lead do instead?');
+    if (!t || !t.trim()) return;
+    const r = await act({ action: 'redirect', text: t }); toast(r.ok ? 'Sent to the lead' : r.error || 'Not sent', r.ok); poll(true);
+  }
+  $('redirectBtn').onclick = redirect;
+  $('redOk').onclick = () => { redSeen = st?.red?.at || Date.now(); localStorage.setItem('ensemble.phone.red', redSeen); $('red').hidden = true; };
+  $('redView').onclick = () => openView('red');
+  $('modeBtn').onclick = () => { const on = document.body.classList.toggle('panels'); $('modeBtn').setAttribute('aria-expanded', on); if (!on && filter !== 'all') { filter = 'all'; lastN = -1; } if (st) render(); layout(); };
+  $('filesBtn').hidden = !DIRECT; $('filesBtn').onclick = () => openView('files');
+  $('menuBtn').onclick = () => openView('menu');
+
+  // ---------- sheets ----------
+  let view = '', stack = [];
+  const LIVE_VIEWS = ['menu', 'team', 'settings', 'flow', 'versions'];
+  const body = () => $('sbody');
+  function openView(v, push = true) {
+    if (push && view && view !== v) stack.push(view);
+    view = v; $('sheet').hidden = false; $('stitle').textContent = VIEWS[v].title;
+    $('back').hidden = !stack.length;
+    body().scrollTop = 0;
+    VIEWS[v].draw(true);
+  }
+  function closeView() { view = ''; stack = []; $('sheet').hidden = true; }
+  $('back').onclick = () => { const v = stack.pop(); v ? openView(v, false) : closeView(); };
+  $('sclose').onclick = closeView;
+  const sw = (id, title, note, on, cls = '') => `<label class="sw"><span class="txt">${title}<small>${note}</small></span><input type="checkbox" class="toggle ${cls}" data-sw="${id}"${on ? ' checked' : ''}></label>`;
+  let rendered = {}, moreOpen = false;
+  const VIEWS = {
+    menu: { title: 'Menu', draw(force) {
+      const sig = JSON.stringify([st?.flow, st?.library, st?.versions?.length, canNotify() && Notification.permission, curChip()]);
+      if (!force && rendered.menu === sig) return; rendered.menu = sig;
+      const perm = canNotify() ? Notification.permission : 'none';
+      body().innerHTML = `<div class="box"><h3>${ic('clock')} Sessions</h3><div id="msess" class="muted">Loading…</div><button data-go="history" class="small" style="margin-top:6px">All sessions, search</button></div>
+      <div class="grid">${DIRECT ? `<button data-go="files"><b>${ic('folder')} Files</b><small>Videos, pictures, documents</small></button>` : ''}
+        <button data-go="team"><b>${ic('users')} Team</b><small>${esc(st?.mode || '')}</small></button>
+        <button data-go="settings"><b>${ic('sliders')} Settings</b><small>Switches</small></button>
+        <button data-go="history"><b>${ic('clock')} History</b><small>Search, read, continue</small></button>
+      </div>
+      <div class="box"><h3>${ic('bell')} Notifications</h3>${DIRECT ? '<div id="pushBox" class="muted">Checking…</div>' : perm === 'none' ? '<p class="muted">Notifications need the direct connection (on the PC: Phone, then scan the code). On the home Wi-Fi link the phone still vibrates and the tab title shows the count.</p>'
+        : perm === 'granted' ? '<p class="goodc">On: this phone shows a notification when a card or a question waits while the page is in the background.</p>'
+          : perm === 'denied' ? '<p class="warnc">Blocked in this browser\'s site settings for this page.</p>' : '<button id="notifyOn" class="go" style="width:100%">Turn on notifications</button>'}
+        <p class="muted" style="font-size:13px">Add to the home screen (browser menu → Add to Home screen / Install app) so it opens like an app.</p></div>
+      <div class="box"><h3>Text size</h3><div class="themes">${Object.entries(SIZES).map(([k, v]) => `<button data-size-set="${k}" class="${sizeNow() === k ? 'sel' : ''}">${v}</button>`).join('')}</div></div>
+      <div class="box"><h3>Colour</h3><div class="themes">${Object.entries(THEMES).map(([k, v]) => `<button data-theme="${k}" class="${themeNow() === k ? 'sel' : ''}"><span class="sw-dot" style="background:${{ dark: '#1b1d1b;box-shadow:0 0 0 1px #8b8f87', light: '#fbfbfa;box-shadow:0 0 0 1px #8b8f87', violet: '#b69cff', ember: '#ff8f7a', ocean: '#4fe0c0' }[k]}"></span>${v}</button>`).join('')}</div></div>
+      <details class="box" id="mMore"${moreOpen ? ' open' : ''}><summary>More</summary><div class="grid" style="margin-top:10px">
+        <button data-go="usage"><b>${ic('chart')} Usage log</b><small>What spends the allowance</small></button>
+        <button data-go="providers"><b>${ic('plug')} Free AI providers</b><small>On/off, order, test</small></button>
+        <button data-go="flow"><b>${ic('film')} Flow</b><small>${st?.flow?.connected ? 'connected' : 'not connected'}</small></button>
+        <button data-go="panels"><b>${ic('chart')} Panels &amp; usage</b><small>Meters, models, Stop</small></button>
+        <button data-go="relay"><b>${ic('swap')} Relay</b><small>Turn ${st?.relay?.turn || 0}/${st?.relay?.noLimit ? '∞' : st?.relay?.limit || '–'}${st?.relay?.paused ? ' · paused' : ''}</small></button>
+        <button data-go="tune"><b>${ic('flask')} Tune</b><small>Try prompt changes, judged blind</small></button>
+        <button data-go="versions"><b>${ic('file')} New versions</b><small>${st?.versions?.length || 0} this run</small></button>
+        <button id="libOpen"${st?.library ? '' : ' disabled'}><b>${ic('book')} Trend library</b><small>${st?.library ? 'read-only page' : 'not built yet'}</small></button>
+      </div>
+      <div class="box"><h3>${ic('book')} Trend library</h3><p class="muted">Rebuild it from the database on the PC, then open it here (read-only).</p><div class="row"><button id="libBuild">Rebuild</button><button id="libOpen2"${st?.library ? '' : ' disabled'}>Open</button></div></div>
+      </details>
+      <div class="box"><h3>${ic('pc')} Do these on the PC</h3><ul class="pc muted"><li>Signing in to Flow or Gemini, adding a Claude API key</li><li>Seeing or controlling the Flow window</li><li>Minimising panels, window layout</li><li>Making a new phone link, or turning phone access off</li></ul></div>${DIRECT ? '<button id="lockNow" style="width:100%;margin-top:6px">Lock Ensemble on this phone</button>' : ''}`;
+      body().querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => openView(b.dataset.go); });
+      act({ action: 'history' }).then((r) => { if (!$('msess')) return; $('msess').innerHTML = sessRows(r, 6); bindSess($('msess')); });
+      const openLib = () => window.open('library', '_blank', 'noopener');
+      ['libOpen', 'libOpen2'].forEach((id) => { if ($(id)) $(id).onclick = openLib; });
+      $('libBuild').onclick = async (e) => { e.target.disabled = true; e.target.textContent = 'Building…'; const r = await act({ action: 'library-build' }); e.target.disabled = false; e.target.textContent = 'Rebuild'; toast(r.ok ? 'Trend library rebuilt' : 'Not rebuilt: ' + (r.error || ''), r.ok); poll(true); };
+      body().querySelectorAll('[data-size-set]').forEach((b) => { b.onclick = () => { setSize(b.dataset.sizeSet); VIEWS.menu.draw(true); }; });
+      if ($('pushBox')) drawPush();
+      $('mMore').ontoggle = () => { moreOpen = $('mMore').open; };
+      if ($('lockNow')) $('lockNow').onclick = async () => { await fetch('door/lock', { method: 'POST', body: '{}' }).catch(() => {}); location.replace('./'); };
+      body().querySelectorAll('[data-theme]').forEach((b) => { b.onclick = () => { setTheme(b.dataset.theme); VIEWS.menu.draw(true); }; });
+      if ($('notifyOn')) $('notifyOn').onclick = async () => { await Notification.requestPermission(); VIEWS.menu.draw(true); };
+    } },
+    tune: { title: 'Tune', draw(force) { // 12-17: the same rounds as the PC; the budget and Approve cards come as normal cards
+      if (!force && Date.now() - (rendered.tuneAt || 0) < 2500) return; rendered.tuneAt = Date.now();
+      act({ action: 'tune' }).then((r) => {
+        if (view !== 'tune' || !r.ok) return;
+        const s = r.tune, running = !['idle', 'result', 'done', 'stopped', 'failed', 'needs-user'].includes(s.phase);
+        const sig = JSON.stringify(s); if (!force && rendered.tune === sig) return; rendered.tune = sig;
+        const arms = s.arms || [], h = s.harness || { versions: [] };
+        body().innerHTML = `<div class="box"><p class="muted" style="font-size:13px">A round tries 2 one-change variants of the team's prompt texts on a saved task: 3 runs, then Max scores them blind. It starts only after your OK on the budget card; a new version is used only after you approve it.</p>${s.problem ? `<p class="warnc">${esc(s.problem)}</p>` : ''}
+          ${(s.tasks || []).map((t) => t.error ? `<p class="warnc">${esc(t.id)}: ${esc(t.error)}</p>` : `<div class="tt"><b>${esc(t.title || t.id)}</b><small class="muted">${esc(t.workMode)} · team ${esc(t.teamMode)}</small><button class="go" data-tstart="${esc(t.id)}"${running ? ' disabled' : ''}>Start round…</button></div>`).join('')}</div>
+          ${s.phase !== 'idle' ? `<div class="box"><h3>${esc(s.phase === 'budget' ? 'Waiting for your OK' : s.step || s.phase)}</h3>${s.message ? `<p>${esc(s.message)}</p>` : ''}
+            ${arms.map((a, i) => `<div class="tarm${s.winner === i && ['result', 'done'].includes(s.phase) ? ' win' : ''}"><b>${esc(a.name)}</b><small class="muted">${a.id ? 'id ' + esc(a.id) + ' · ' : ''}score ${a.score ?? '–'} · ${a.done == null ? '' : a.done ? 'done ✓ · ' : 'not done ✕ · '}${a.cost ? (a.cost.pct || 0).toFixed(1) + ' % · ' + (a.cost.tokens || 0) + ' tok' : '–'}</small></div>`).join('')}
+            ${s.diff ? `<pre>${esc(s.diff)}</pre>` : ''}${running && s.phase !== 'budget' ? '<button id="tstop" class="no" style="width:100%">Stop round</button>' : ''}</div>` : ''}
+          <div class="box"><h3>Versions</h3>${h.versions.slice().reverse().map((v) => `<div class="tt"><b>v${v.v}</b><small class="muted">${esc(v.note || '')}</small>${v.v === h.active ? '<span class="schip done">in use</span>' : `<button data-troll="${v.v}"${running ? ' disabled' : ''}>Roll back to v${v.v}</button>`}</div>`).join('')}</div>`;
+        body().querySelectorAll('[data-tstart]').forEach((b) => { b.onclick = async () => { b.disabled = true; toast('The budget card is coming…', true); const x = await act({ action: 'tune-start', id: b.dataset.tstart }); if (!x.ok) toast(x.error || 'Not started', false); VIEWS.tune.draw(true); }; });
+        body().querySelectorAll('[data-troll]').forEach((b) => { b.onclick = async () => { const x = await act({ action: 'tune-rollback', v: +b.dataset.troll }); toast(x.ok ? `Back on v${x.v}` : x.error || 'Not changed', x.ok); VIEWS.tune.draw(true); }; });
+        if ($('tstop')) $('tstop').onclick = async () => { await act({ action: 'tune-stop' }); toast('Stopping the round', true); VIEWS.tune.draw(true); };
+      });
+    } },
+    team: { title: 'Team and roles', draw(force) {
+      const sig = JSON.stringify([st?.teams, st?.settings?.teamMode, st?.panels?.map((p) => [p.id, p.role, p.busy])]);
+      if (!force && rendered.team === sig) return; rendered.team = sig;
+      const cur = st.settings.teamMode, t = st.teams.find((x) => x.id === cur), busy = st.panels.some((p) => p.busy);
+      body().innerHTML = `<div class="box"><h3>Who does what now</h3>${st.panels.map((p) => `<div><b style="color:${color(p.id)}">${esc(p.label)}</b> <span class="muted">${esc(p.role)}</span></div>`).join('')}
+        <div class="row" style="margin-top:10px"><button id="swapBtn"${t?.fixedLead ? ' disabled' : ''}>${st.panels.length > 2 ? 'Next lead' : 'Swap roles'}</button></div>
+        ${t?.fixedLead ? `<p class="muted" style="font-size:13px">In "${esc(t.label)}" Claude Max stays the lead.</p>` : busy ? '<p class="muted" style="font-size:13px">Wait until the panels are idle (or STOP) to change roles or the team.</p>' : ''}</div>
+        <div class="box"><h3>Team mode</h3>${[st.teams.filter((x) => !x.more || x.id === cur), st.teams.filter((x) => x.more && x.id !== cur)].map((l, i) => (i && l.length ? '<details><summary class="muted" style="padding:10px 2px">More team modes</summary>' : '') + l.map((x) => `<button class="opt${x.id === cur ? ' sel' : ''}" data-team="${esc(x.id)}"><span>${x.id === cur ? '●' : '○'}</span><span>${esc(x.label)}</span>${x.id !== cur && x.restart ? '<span class="tag">restarts Ensemble</span>' : ''}</button>`).join('') + (i && l.length ? '</details>' : '')).join('')}</div>`;
+      $('swapBtn').onclick = async () => { const r = await act({ action: 'swap' }); toast(r.ok ? 'Roles changed' : r.error || 'Not changed', r.ok); poll(true); };
+      body().querySelectorAll('[data-team]').forEach((b) => { b.onclick = async () => {
+        const x = st.teams.find((y) => y.id === b.dataset.team);
+        if (x.id === cur) return;
+        if (x.restart && !confirm(`Switch to "${x.label}"? Ensemble restarts on the PC to change the panels (chats are saved in History). This page reconnects by itself.`)) return;
+        const r = await act({ action: 'team', mode: x.id });
+        toast(r.ok ? (r.restart ? 'Ensemble is restarting on the PC…' : `Team: ${x.label}`) : r.error || 'Not changed', r.ok); poll(true);
+      }; });
+    } },
+    settings: { title: 'Settings', draw(force) {
+      const s = st.settings, sig = JSON.stringify(s);
+      if (!force && rendered.settings === sig) return; rendered.settings = sig;
+      body().innerHTML = `<div class="box">
+        ${sw('autoApprove', 'Auto-approve workflow versions' + (s.autoApprove ? ' <span class="badge">ON</span>' : ''), 'New workflow versions are saved without a card. Asks you first.', s.autoApprove, 'risky')}
+        ${sw('noLimit', 'No turn limit' + (s.noLimit ? ' <span class="badge">ON</span>' : ''), 'The panels relay without a cap (loops still pause; STOP any time). Asks you first.', s.noLimit, 'risky')}
+        ${sw('flowAsk', 'Flow generation cards', 'Ask before every Flow Generate / Create / Extend / Upscale (deletes always ask).', s.flowAsk)}
+        ${sw('failover', 'Auto-continue on next account', 'When a Claude account runs out, the same chat goes on with the other one.', s.failover)}
+        ${sw('proPanel', 'Claude Pro panel', s.proLocked ? 'Needed by this team mode.' : 'Adds the second Claude account. Changing it restarts Ensemble on the PC.', s.proPanel)}</div>
+        <p class="muted" style="font-size:13px">Phone access, its secret link and Tailscale are set on the PC (Phone button).</p>`;
+      body().querySelectorAll('[data-sw]').forEach((c) => { c.onchange = async () => {
+        const name = c.dataset.sw, on = c.checked, a = { action: 'switch', name, on };
+        if (on && name === 'autoApprove') { if (!confirm('Auto-approve: new workflow versions are saved WITHOUT asking you. Turn it on?')) { c.checked = false; return; } a.sure = true; }
+        if (on && name === 'noLimit') { if (!confirm('No turn limit: the panels can keep relaying without a cap (loops still pause; STOP any time). Turn it on?')) { c.checked = false; return; } a.sure = true; }
+        if (name === 'proPanel' && !confirm(`${on ? 'Add' : 'Remove'} the Claude Pro panel? If the panels change, Ensemble restarts on the PC (chats are saved in History).`)) { c.checked = !on; return; }
+        const r = await act(a);
+        if (!r.ok) { c.checked = !on; toast(r.error || 'Not changed'); } else if (r.restart) toast('Ensemble is restarting on the PC…', true);
+        rendered.settings = ''; poll(true);
+      }; });
+    } },
+    history: { title: 'History', async draw(force) {
+      if (!force) return;
+      body().innerHTML = `<div class="row"><input id="hq" type="search" placeholder="Search all sessions" style="flex:1;min-width:0"><button id="hgo" class="small" style="flex:0 0 auto">Search</button></div>
+        <div class="row" style="margin-top:8px"><button id="hnew">New session</button></div><div id="hlist" class="muted" style="margin-top:6px">Loading…</div>`;
+      $('hnew').onclick = async () => {
+        if (!confirm('Start a new session? The chat so far is saved in History, and the panels start fresh.')) return;
+        const r = await act({ action: 'history-new' }); toast(r.ok ? 'New session started' : r.error || 'Not started', r.ok); poll(true); if (r.ok) VIEWS.history.draw(true);
+      };
+      const search = async () => {
+        const q = $('hq').value.trim(); if (!q) return VIEWS.history.draw(true);
+        const r = await act({ action: 'history-search', text: q });
+        $('hlist').innerHTML = !r.hits?.length ? '<p class="muted">Nothing found.</p>' : r.hits.map((h) => `<button class="hitem" data-id="${esc(h.id)}"><b>${esc(h.title || 'Untitled')}</b><small>${time(h.updated)} · ${h.total ?? h.hits?.length ?? 0} hits</small>${(h.hits || []).slice(0, 3).map((x) => `<div class="snip">${esc(label(x.panel))}: ${esc(x.snippet)}</div>`).join('')}</button>`).join('');
+        bindItems();
+      };
+      $('hgo').onclick = search; $('hq').onkeydown = (e) => { if (e.key === 'Enter') search(); };
+      const r = await act({ action: 'history' });
+      if (!$('hlist')) return;
+      $('hlist').innerHTML = sessRows(r);
+      bindItems();
+      function bindItems() { $('hlist').querySelectorAll('.hitem').forEach((b) => { b.onclick = () => { hId = b.dataset.id; openView('session'); }; }); }
+    } },
+    session: { title: 'Session (read-only)', async draw(force) {
+      if (!force) return;
+      body().innerHTML = '<p class="muted">Loading…</p>';
+      const r = await act({ action: 'history-load', id: hId });
+      if (!r.ok) { body().innerHTML = `<p class="badc">${esc(r.error || 'Could not load')}</p>`; return; }
+      const s = r.session;
+      $('stitle').textContent = s.title || 'Session';
+      body().innerHTML = `<div class="box"><b>${esc(s.title || 'Untitled')}</b><div class="muted" style="font-size:13px">${time(s.started)} → ${time(s.updated)}${s.current ? ' · the session you are in now' : ''}</div>
+        <div class="row" style="margin-top:8px"><button id="hcont" class="go"${s.current ? ' disabled' : ''}>Continue it</button><button id="hexp">Export Markdown</button></div><div id="hmd"></div></div>
+        <div>${s.entries.length >= 300 ? '<p class="muted">The last 300 entries:</p>' : ''}${feedHtml(s.entries, false) || '<p class="muted">Empty.</p>'}</div>`;
+      $('hcont').onclick = async () => {
+        if (!confirm('Continue this session? The chat now is saved, and the panels pick this one up where it stopped.')) return;
+        const c = await act({ action: 'history-continue', id: s.id }); toast(c.ok ? 'Continued: it is the current chat now' : c.error || 'Not continued', c.ok);
+        if (c.ok) { closeView(); poll(true); }
+      };
+      $('hexp').onclick = async () => {
+        const x = await act({ action: 'history-export', id: s.id });
+        if (!x.ok) return toast(x.error || 'Not exported');
+        const url = URL.createObjectURL(new Blob([x.markdown], { type: 'text/markdown' }));
+        $('hmd').innerHTML = `<div class="row" style="margin-top:8px"><a id="hdl" href="${url}" download="${esc(x.name)}" style="flex:1"><button style="width:100%">Download ${esc(x.name)}</button></a><button id="hshow">Show</button></div>`;
+        $('hdl').click();
+        $('hshow').onclick = () => { $('hmd').insertAdjacentHTML('beforeend', `<pre class="mdout">${esc(x.markdown)}</pre>`); $('hshow').remove(); };
+      };
+    } },
+    usage: { title: 'Usage log', async draw(force) {
+      if (!force) return;
+      const range = uRange;
+      body().innerHTML = `<select id="urange" style="width:100%">${[['session', 'This session'], ['today', 'Today'], ['week', 'Last 7 days']].map(([v, t]) => `<option value="${v}"${v === range ? ' selected' : ''}>${t}</option>`).join('')}</select><div id="ubody" class="muted" style="margin-top:8px">Loading…</div>`;
+      $('urange').onchange = (e) => { uRange = e.target.value; VIEWS.usage.draw(true); };
+      const r = await act({ action: 'usage-log', range });
+      if (!$('ubody')) return;
+      $('ubody').innerHTML = !r.panels?.length ? '<p class="muted">Nothing logged yet for this range. Steps are logged as the panels work.</p>'
+        : r.panels.map((p) => `<div class="box"><h3 style="color:${color(p.panel)}">${esc(p.label)}</h3><div class="muted" style="font-size:13px">${p.steps} ${p.steps === 1 ? 'step' : 'steps'} · cost ${fmtK(p.cost)} · ${fmtK(p.tokens)} tokens</div>
+          <table><tr><th>What caused the step</th><th>Steps</th><th>Share</th></tr>${p.cats.map((c) => `<tr><td>${esc(c.cat)}${c.tools.length ? `<div class="muted" style="font-size:12px">${esc(c.tools.join(', '))}</div>` : ''}</td><td>${c.steps}</td><td><span class="bar"><i style="width:${Math.min(100, c.share)}%"></i></span> ${c.share}%</td></tr>`).join('')}</table></div>`).join('');
+    } },
+    providers: { title: 'Free AI providers', async draw(force, data) {
+      if (!force) return;
+      const r = data || await act({ action: 'providers' });
+      if (!r.ok && !r.providers) { body().innerHTML = `<p class="badc">${esc(r.error || 'Could not load')}</p>`; return; }
+      const by = Object.fromEntries(r.providers.map((p) => [p.id, p]));
+      const order = [...(r.order || []).filter((id) => by[id]), ...r.providers.map((p) => p.id).filter((id) => !(r.order || []).includes(id))];
+      body().innerHTML = '<p class="muted" style="font-size:13px">Used top to bottom by the Free AI panel. Saved keys stay on the PC: they are never shown here. You can paste a new key.</p>'
+        + order.map((id, i) => { const p = by[id]; return `<div class="box prov" data-id="${esc(id)}">
+          <div class="head"><b>${esc(p.name)}</b><span class="${p.usable ? 'goodc' : 'muted'}" style="font-size:12px">${p.usable ? 'ready' : p.enabled ? 'needs a key' : 'off'}</span><input type="checkbox" class="toggle" data-on${p.enabled ? ' checked' : ''} aria-label="On"></div>
+          <div class="muted" style="font-size:12.5px">${esc(p.note || '')}</div>
+          <input data-model list="ml-${esc(id)}" value="${esc(p.model)}" aria-label="Model"><datalist id="ml-${esc(id)}">${(p.models || []).map((m) => `<option value="${esc(m)}">`).join('')}</datalist>
+          ${p.key ? `<input data-key type="password" autocomplete="off" placeholder="${p.hasKey ? 'A key is saved (hidden). Paste a new one to replace it' : 'Paste your API key'}">` : ''}
+          <div class="row"><button class="small" data-up${i ? '' : ' disabled'}>▲</button><button class="small" data-down${i < order.length - 1 ? '' : ' disabled'}>▼</button><button class="small" data-save>Save</button><button class="small" data-test>Test</button></div>
+          <div data-out class="muted" style="font-size:13px"></div></div>`; }).join('');
+      body().querySelectorAll('.prov').forEach((el) => {
+        const id = el.dataset.id, out = el.querySelector('[data-out]');
+        const reorder = async (d) => { const o = [...order]; const i = o.indexOf(id); [o[i], o[i + d]] = [o[i + d], o[i]]; const x = await act({ action: 'provider-order', order: o }); VIEWS.providers.draw(true, x.ok ? x : null); };
+        el.querySelector('[data-up]').onclick = () => reorder(-1);
+        el.querySelector('[data-down]').onclick = () => reorder(1);
+        el.querySelector('[data-on]').onchange = async (e) => { const x = await act({ action: 'provider-update', id, enabled: e.target.checked }); if (!x.ok) toast(x.error || 'Not changed'); VIEWS.providers.draw(true, x.ok ? x : null); };
+        el.querySelector('[data-save]').onclick = async () => {
+          const k = el.querySelector('[data-key]');
+          const x = await act({ action: 'provider-update', id, model: el.querySelector('[data-model]').value, key: k ? k.value : '' });
+          if (k) k.value = '';
+          toast(x.ok ? 'Saved' : x.error || 'Not saved', x.ok); if (x.ok) VIEWS.providers.draw(true, x);
+        };
+        el.querySelector('[data-test]').onclick = async (e) => {
+          e.target.disabled = true; out.textContent = 'Testing… (up to 2 minutes)';
+          const x = await act({ action: 'provider-test', id }); e.target.disabled = false;
+          out.innerHTML = x.ok ? `<span class="goodc">✓ Works${x.ms ? ' · ' + (x.ms / 1000).toFixed(1) + ' s' : ''}</span>${x.text ? ' · ' + esc(String(x.text).slice(0, 80)) : ''}` : `<span class="badc">✕ ${esc(x.error || 'No answer')}</span>`;
+        };
+      });
+    } },
+    flow: { title: 'Flow (read-only)', draw(force) {
+      const f = st.flow || {};
+      const stills = [...new Set(st.entries.flatMap((e) => String(e.text || e.result || '').match(IMG) || []))].slice(-9).reverse();
+      const sig = JSON.stringify([f, stills]);
+      if (!force && rendered.flow === sig) return; rendered.flow = sig;
+      body().innerHTML = `<div class="box"><h3>${f.connected ? '<span class="goodc">● Connected</span>' : '<span class="muted">○ Not connected</span>'}</h3>
+        ${f.url ? `<div class="muted" style="font-size:13px;word-break:break-all">${esc(f.url)}</div>` : ''}
+        ${f.shotAt ? `<div class="muted" style="font-size:13px;margin-top:6px">Latest screenshot a panel took, ${hm(f.shotAt)}:</div><img class="shot" src="flowshot?t=${f.shotAt}" alt="Latest Flow screenshot">` : '<p class="muted">No Flow screenshot yet in this run.</p>'}
+        <p class="muted" style="font-size:13px">Opening Flow and signing in happen on the PC. The panels generate; this page only shows.</p></div>
+        <div class="box"><h3>Latest pictures in this chat</h3>${stills.length ? `<div class="stills">${stills.map((p) => `<a href="img?p=${encodeURIComponent(p)}" target="_blank" rel="noopener"><img loading="lazy" src="img?p=${encodeURIComponent(p)}" alt="${esc(p.split('\\').pop())}"></a>`).join('')}</div>` : '<p class="muted">None yet.</p>'}</div>`;
+    } },
+    versions: { title: 'New workflow versions', draw(force) {
+      const v = st.versions || [], sig = JSON.stringify(v);
+      if (!force && rendered.versions === sig) return; rendered.versions = sig;
+      body().innerHTML = !v.length ? '<p class="muted">No new versions in this run.</p>'
+        : [...v].reverse().map((x) => `<div class="box"><b>${esc(String(x.path || '').split('\\').pop())}</b><div class="muted" style="font-size:12.5px;word-break:break-all">${esc(x.path)}</div>
+          <div style="font-size:13px">${esc(label(x.panel))} · ${hm(x.time)} · ${x.auto ? 'auto' : 'approved'}${x.via ? ' · ' + esc(x.via) : ''}${x.prev ? `<div class="muted" style="word-break:break-all">before: ${esc(String(x.prev).split('\\').pop())}</div>` : ''}</div></div>`).join('');
+    } },
+    // one panel: meters, account, model, its own Stop (a second tap or a long press on its pill)
+    panel: { title: 'Panel', draw(force) {
+      const p = st.panels.find((x) => x.id === pId);
+      if (!p) { body().innerHTML = '<p class="muted">This panel is not in the team now.</p>'; return; }
+      const sig = JSON.stringify([p, filter]);
+      if (!force && rendered.panel === sig) return; rendered.panel = sig;
+      $('stitle').textContent = `${p.label} · ${p.role}`;
+      body().innerHTML = `<div class="box"><h3 style="color:${color(p.id)}">${esc(p.label)} <span class="muted" style="font-weight:400">${esc(p.role)}${p.busy ? ' · working' : ' · idle'}</span></h3>
+        ${p.out || p.account ? `<div style="margin:4px 0">${acctBadge(p)}</div>` : ''}
+        <table>${(p.usage || []).map((w) => `<tr><td>${esc(w.label)}</td><td style="width:60%"><span class="bar" style="width:100%"><i style="width:${Math.min(100, Math.round(w.pct || 0))}%;background:${w.pct >= 95 ? 'var(--bad)' : w.pct >= 80 ? 'var(--warn)' : 'var(--acc)'}"></i></span></td><td>${w.pct == null ? '–' : Math.round(w.pct) + ' %'}</td></tr>`).join('') || '<tr><td class="muted">No usage numbers yet.</td></tr>'}</table>
+        ${p.models.length ? `<div style="margin-top:10px"><select id="pmodel" style="width:100%" aria-label="Model">${p.models.map((m) => `<option value="${esc(m.value)}"${m.value === p.model ? ' selected' : ''}>${esc(m.label)}</option>`).join('')}</select></div>` : p.model ? `<p class="muted">Model: ${esc(p.model)}</p>` : ''}
+        <div class="row" style="margin-top:10px"><button id="pfilter">${filter === p.id ? 'Show all panels' : 'Show only ' + esc(p.label)}</button><button class="no" id="pstop"${p.busy ? '' : ' disabled'}>Stop ${esc(p.label)}</button></div></div>`;
+      $('pstop').onclick = () => stopPanel(p.id);
+      $('pfilter').onclick = () => { filter = filter === p.id ? 'all' : p.id; lastN = -1; closeView(); render(); };
+      if ($('pmodel')) $('pmodel').onchange = async (e) => { const r = await act({ action: 'model', panel: p.id, model: e.target.value }); toast(r.ok ? 'Model changed' : r.error || 'Not changed', r.ok); poll(true); };
+    } },
+    panels: { title: 'Panels and usage', draw(force) {
+      const sig = JSON.stringify(st.panels);
+      if (!force && rendered.panels === sig) return; rendered.panels = sig;
+      body().innerHTML = st.panels.map((p) => `<button class="hitem" data-p="${esc(p.id)}"><b style="color:${color(p.id)}">${esc(p.label)}</b> <span class="muted">${esc(p.tag || p.role)}${p.busy ? ' · working' : p.queued ? ' · waiting for a free place' : ''}</span> ${acctBadge(p)}<small>${p.on ? esc(p.on + (p.job ? ' · ' + p.job : '')) + ' · ' : ''}${usageSpans(p, 4) || 'No usage numbers yet'}${p.model ? ' · ' + esc(p.model) : ''}</small></button>`).join('');
+      body().querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { pId = b.dataset.p; openView('panel'); }; });
+    } },
+    relay: { title: 'Relay', draw(force) {
+      const r = st.relay || {}, sig = JSON.stringify(r);
+      if (!force && rendered.relay === sig) return; rendered.relay = sig;
+      body().innerHTML = `<div class="box"><h3>${r.paused ? 'Paused' : 'Running'}</h3>
+        <div style="font-size:15px">Turn <b>${r.turn || 0}</b> of ${r.noLimit ? '<b>∞</b> (no turn limit)' : `<b>${r.limit || '–'}</b>`}${r.held ? ` · ${r.held} message(s) held` : ''}</div>
+        ${r.paused && r.reason ? `<p class="warnc">${esc(r.reason)}</p>` : ''}
+        <div class="row" style="margin-top:10px">${r.paused ? '<button class="go" id="rcont">Continue</button>' : '<button id="rpause">Pause</button>'}<button id="rredir">Redirect</button></div>
+        <p class="muted" style="font-size:13px">The turn limit and No turn limit are in Menu, Settings. STOP (top right) stops every panel.</p></div>`;
+      if ($('rcont')) $('rcont').onclick = async () => { await act({ action: 'resume' }); rendered.relay = ''; poll(true); };
+      if ($('rpause')) $('rpause').onclick = async () => { await act({ action: 'pause' }); rendered.relay = ''; poll(true); };
+      $('rredir').onclick = redirect;
+    } },
+    red: { title: 'Red alert', draw() {
+      const x = st.red;
+      body().innerHTML = !x ? '<p class="muted">No red alert.</p>' : `<div class="box" style="border-color:var(--bad)"><h3>A PRODUCTS file changed</h3><div class="muted" style="font-size:13px">${hm(x.at)}${x.from ? ' · ' + esc(label(x.from)) : ''}. The relay is paused: check the files on the PC, then Continue, Redirect or STOP.</div>
+        <pre class="mdout">${esc((x.lines || []).join('\n'))}</pre><div class="row"><button id="rdOk">Dismiss on this phone</button></div></div>`;
+      if ($('rdOk')) $('rdOk').onclick = () => { $('redOk').click(); closeView(); };
+    } },
+  };
+  // ---------- files (direct entrance only) ----------
+  let fDir = [], fPick = '';
+  const place = (n) => [...fDir, n].filter(Boolean).join('/');
+  const size = (b) => (b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB');
+  VIEWS.files = { title: 'Files', async draw(force) {
+    if (!force) return;
+    $('stitle').textContent = fDir.at(-1) || 'Downloads';
+    body().innerHTML = '<p class="muted">Loading…</p>';
+    let r; try { r = await (await fetch('files?d=' + encodeURIComponent(fDir.join('/')), { cache: 'no-store' })).json(); } catch { r = { ok: false, error: 'Cannot reach your PC.' }; }
+    if (view !== 'files') return;
+    const icon = { video: 'film', image: 'image', audio: 'music' };
+    body().innerHTML = (fDir.length ? `<button class="frow" id="fUp">${ic('up')}<span>Up to ${esc(fDir.at(-2) || 'Downloads')}</span></button>` : '')
+      + (!r.ok ? `<p class="warnc">${esc(r.error || 'Not available')}</p>` : (r.files.length ? '<h3>Newest first</h3>' : '') + r.files.map((f, i) => `<button class="frow" data-f="${i}">${ic(icon[f.kind] || 'file')}<span>${esc(f.name)}<small>${time(f.at)} · ${size(f.size)}</small></span></button>`).join('')
+        + (r.more ? `<p class="muted">${r.more} older files are not listed.</p>` : '') + (r.folders.length ? '<h3>Folders</h3>' : '') + r.folders.map((f, i) => `<button class="frow" data-d="${i}">${ic('folder')}<span>${esc(f.name)}</span></button>`).join('')
+        + (!r.files.length && !r.folders.length ? '<p class="muted">No videos, pictures or documents here.</p>' : ''));
+    const go = () => { body().scrollTop = 0; VIEWS.files.draw(true); };
+    if ($('fUp')) $('fUp').onclick = () => { fDir.pop(); go(); };
+    body().querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => { fDir.push(r.folders[+b.dataset.d].name); go(); }; });
+    body().querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => { fPick = r.files[+b.dataset.f]; openView('file'); }; });
+  } };
+  VIEWS.file = { title: 'File', draw(force) {
+    if (!force) return;
+    const f = fPick, src = 'file?p=' + encodeURIComponent(place(f.name));
+    $('stitle').textContent = f.name;
+    body().innerHTML = `<div class="fview">${f.kind === 'video' ? `<video controls playsinline preload="metadata" src="${src}"></video>` : f.kind === 'image' ? `<img src="${src}" alt="">` : f.kind === 'audio' ? `<audio controls src="${src}"></audio>` : ''}</div>
+      <p>${esc(f.name)}<br><small class="muted">${time(f.at)} · ${size(f.size)}</small></p>
+      <a class="bigbtn" href="${src}&save=1" download>Save to this phone</a>${['text', 'application'].includes(f.kind) ? `<a class="bigbtn second" href="${src}" target="_blank" rel="noopener">Open</a>` : ''}`;
+  } };
+
+  // ---------- notifications while the page is closed (direct entrance only) ----------
+  const door = async (p, b) => { try { return await (await fetch('door/' + p, { method: 'POST', body: JSON.stringify(b || {}) })).json(); } catch { return { ok: false, error: 'Cannot reach your PC.' }; } };
+  async function drawPush() {
+    const box = $('pushBox'), can = 'PushManager' in window && canNotify();
+    if (!can) { box.textContent = 'This browser cannot show notifications while the page is closed.'; return; }
+    if (Notification.permission === 'denied') { box.innerHTML = '<p class="warnc">Blocked for this page. Allow it in the browser\'s site settings.</p>'; return; }
+    const k = await door('push-key'); if (!$('pushBox')) return;
+    if (!k.ok) { box.textContent = k.error || 'Not available now.'; return; }
+    box.innerHTML = k.on ? '<p class="goodc">On: this phone alerts you when a card or a question waits, or a long job is finished.</p><button id="pushOff">Turn off</button>' : '<p>Get an alert when a card or a question waits, or a long job is finished, even with Ensemble closed.</p><button id="pushOn" class="go" style="width:100%">Turn on alerts</button>';
+    if ($('pushOff')) $('pushOff').onclick = async () => { const reg = await navigator.serviceWorker.ready; await (await reg.pushManager.getSubscription())?.unsubscribe(); await door('push', {}); drawPush(); };
+    if ($('pushOn')) $('pushOn').onclick = async (e) => {
+      e.target.disabled = true;
+      try {
+        if (await Notification.requestPermission() !== 'granted') throw new Error('Not allowed on this phone.');
+        const reg = await navigator.serviceWorker.ready, old = await reg.pushManager.getSubscription(); if (old) await old.unsubscribe();
+        const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k.key });
+        const r = await door('push', { endpoint: sub.endpoint }); if (!r.ok) throw new Error(r.error);
+        toast('Alerts are on', true);
+      } catch (x) { toast('Not turned on: ' + x.message); }
+      drawPush();
+    };
+  }
+  let hId = '', uRange = 'session', pId = '';
+  poll(true);
+  layout();
+})();
+</script>
+</body>
+</html>

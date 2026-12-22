@@ -1,0 +1,14 @@
+node_modules/
+profiles/
+live-out/
+_backup*/
+.tandem/
+.ensemble/
+.env*
+*.credentials.json
+tune/harness*.json
+tune/runs.json
+tune/lessons.md
+tune/tasks/
+tools/obscura/
+__pycache__/
